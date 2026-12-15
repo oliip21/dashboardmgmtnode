@@ -1,0 +1,8 @@
+{
+  "name": "network-dashboard-portfolio-collector-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sanitized one-shot SSH collector example for portfolio use",
+  "scripts": {"collect": "node collect.example.js"},
+  "dependencies": {"ssh2": "^1.16.0"}
+}

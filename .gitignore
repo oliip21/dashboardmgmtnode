@@ -1,0 +1,38 @@
+# Local secrets and runtime files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.local
+
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Project backups and real operational exports
+backups/
+*.backup*
+*.pre-*
+*.xlsx
+*.csv
+*.dump
+*.sql.gz
+
+# Real deployment credentials/configuration
+supabase/.env
+supabase/.env.*
+monitoring-collector/.env
+monitoring-collector/.env.*
+!monitoring-collector/.env.example

@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Node — Portfolio Demo</title>
+<style>
+  :root { color-scheme:light; --ink:#172033; --muted:#64748b; --line:#e5eaf2; --surface:#fff; --canvas:#f4f7fb; --brand:#315ee8; --brand-dark:#2348c4; --shadow:0 8px 24px rgba(22,34,66,.07); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; background:radial-gradient(ellipse at 85% 0%,rgba(91,131,231,.09),transparent 34%),linear-gradient(180deg,#f7f9fd 0%,#eef3f9 100%); color:var(--ink); -webkit-font-smoothing:antialiased; }
+  header { position:relative; overflow:hidden; isolation:isolate; background:linear-gradient(112deg,#101d3e 0%,#173a83 54%,#315ee8 100%); color:white; padding:28px 32px 30px; box-shadow:0 10px 32px rgba(22,48,112,.24); }
+  header::before { content:"NETWORK OPERATIONS · LOCAL DASHBOARD"; position:absolute; z-index:-1; right:32px; bottom:18px; color:rgba(255,255,255,.14); font-size:.68rem; font-weight:800; letter-spacing:.2em; }
+  header::after { content:""; position:absolute; z-index:-1; width:360px; height:360px; right:8%; top:-245px; border:1px solid rgba(255,255,255,.2); border-radius:50%; box-shadow:0 0 0 35px rgba(255,255,255,.045),0 0 0 78px rgba(255,255,255,.035),0 0 0 125px rgba(255,255,255,.025); pointer-events:none; }
+  header h1 { position:relative; z-index:1; font-size:1.55rem; letter-spacing:-.04em; margin-bottom:7px; }
+  header p { position:relative; z-index:1; font-size:.86rem; opacity:.82; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 24px 32px; }
+
+  /* TAB NAVIGATION */
+  .tabs { display:flex; gap:6px; margin-bottom:22px; padding:5px; border:1px solid var(--line); border-radius:13px; background:#eaf0f8; flex-wrap:wrap; }
+  .tab-btn { padding:10px 17px; background:transparent; border:1px solid transparent; border-radius:9px; cursor:pointer; font-weight:650; color:#64748b; transition:color .18s,background .18s,box-shadow .18s,transform .18s; }
+  .tab-btn:hover { color:var(--brand); background:rgba(255,255,255,.65); }
+  .tab-btn.active { color:var(--brand-dark); border-color:#fff; background:#fff; box-shadow:0 2px 7px rgba(30,50,90,.09); }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; animation:viewEnter .28s ease both; }
+  @keyframes viewEnter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:22px; }
+  .stat-card { position:relative; overflow:hidden; background:var(--surface); padding:18px; border:1px solid rgba(226,232,240,.85); border-radius:14px; box-shadow:var(--shadow); transition:transform .2s,box-shadow .2s; }
+  .stat-card:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(22,34,66,.11); }
+  .stat-card .label { font-size:.7rem; color:#8490a4; text-transform:uppercase; letter-spacing:.075em; font-weight:700; }
+  .stat-card .value { font-size:1.8rem; font-weight:750; letter-spacing:-.035em; margin-top:8px; color:var(--brand); }
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  input, select, button { padding: 10px 14px; border: 1px solid #dce3ee; border-radius: 9px; font-size: 0.9rem; }
+  input,select { background:#fff; color:var(--ink); outline:none; transition:border-color .18s,box-shadow .18s; }
+  input:focus,select:focus { border-color:#8ba8ff; box-shadow:0 0 0 3px rgba(49,94,232,.12); }
+  input { flex: 1; min-width: 200px; }
+  button { background:var(--brand); color:white; cursor:pointer; font-weight:650; border:none; transition:background .18s,transform .18s,box-shadow .18s; }
+  button:hover { background:var(--brand-dark); box-shadow:0 4px 12px rgba(49,94,232,.2); transform:translateY(-1px); }
+  button:active { transform:translateY(0) scale(.98); }
+  .btn-ghost { background: #666; }
+  .btn-ghost:hover { background: #555; }
+  .btn-outage { background: #d97706; }
+  .btn-outage:hover { background: #b45309; }
+  .core-layout { display:grid; grid-template-columns:minmax(320px,1fr) minmax(360px,1fr); gap:18px; align-items:start; }
+  .core-panel { padding:18px; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:var(--shadow); }
+  .core-panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .core-panel-title { font-size:.95rem; font-weight:750; }
+  .core-panel-sub { margin-top:4px; color:var(--muted); font-size:.78rem; }
+  .core-rack-list { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .core-rack-chip { padding:8px 12px; border:1px solid #dbe3f0; border-radius:9px; background:#f8fafc; color:#475569; font-size:.82rem; font-weight:650; }
+  .core-rack-chip.active { border-color:#8ba8ff; background:#edf3ff; color:#1d4ed8; }
+  .core-rack-stage { position:relative; display:flex; align-items:center; justify-content:center; min-height:580px; padding:18px; border:1px dashed #d6dfec; border-radius:12px; background:linear-gradient(155deg,#f8fafc,#eef3fb); perspective:1200px; overflow:visible; }
+  .core-rack-box { position:relative; width:min(100%,340px); min-height:540px; padding:16px 18px 18px; transform:none; transform-style:preserve-3d; border:1px solid #b8c6db; border-radius:10px; background:linear-gradient(145deg,#e8eef7,#cbd7e8); box-shadow:14px 18px 28px rgba(30,50,90,.18),inset 0 0 0 3px rgba(255,255,255,.4); }
+  .core-rack-box::before { content:""; position:absolute; z-index:0; top:0; right:-15px; width:15px; height:100%; transform:rotateY(90deg); transform-origin:left center; background:#aebed4; border-radius:0 8px 8px 0; pointer-events:none; }
+  .core-rack-box::after { content:""; position:absolute; z-index:0; inset:86px 10px 12px; border-left:2px solid rgba(71,91,123,.18); border-right:2px solid rgba(71,91,123,.18); background:repeating-linear-gradient(to bottom,rgba(71,91,123,.12) 0 1px,transparent 1px 52px); pointer-events:none; }
+  .core-rack-door { position:absolute; z-index:4; top:8px; bottom:8px; width:47%; border:1px solid #9fb0c7; border-radius:8px; background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(203,215,232,.82)); box-shadow:0 10px 20px rgba(30,50,90,.16); backface-visibility:hidden; pointer-events:none; transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s ease; }
+  .core-rack-door.left { left:8px; transform-origin:left center; transform:rotateY(0deg); }
+  .core-rack-door.right { right:8px; transform-origin:right center; transform:rotateY(0deg); }
+  .core-rack-door::after { content:""; position:absolute; inset:18px 10px; border:1px solid rgba(71,91,123,.25); border-radius:5px; background:linear-gradient(160deg,rgba(255,255,255,.45),rgba(148,163,184,.16)); }
+  .core-rack-box.open .core-rack-door.left { transform:rotateY(-72deg); opacity:.9; }
+  .core-rack-box.open .core-rack-door.right { transform:rotateY(72deg); opacity:.9; }
+  .core-rack-head { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:6px; min-height:64px; padding:0 0 8px; border-bottom:1px solid rgba(71,91,123,.22); color:#334155; font-size:.78rem; font-weight:800; letter-spacing:.04em; pointer-events:none; }
+  .core-rack-label { align-self:center; color:#1d4ed8; font-size:.82rem; font-weight:800; }
+  .core-rack-names { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; width:100%; box-sizing:border-box; color:#475569; font-size:clamp(.46rem,2vw,.6rem); font-weight:650; line-height:1.15; letter-spacing:0; text-align:center; }
+  .core-rack-names span { display:flex; align-items:center; justify-content:center; min-width:0; height:28px; padding:3px 4px; border:1px solid rgba(71,91,123,.18); border-radius:6px; background:rgba(255,255,255,.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .core-rack-names .core-rack-name-empty { grid-column:1/-1; height:auto; padding:0; border:0; background:transparent; color:#94a3b8; font-style:italic; }
+  .core-rack-slot-count { position:absolute; top:0; right:0; padding:4px 7px; border-radius:6px; background:rgba(59,130,246,.12); color:#1d4ed8; font-size:.68rem; white-space:nowrap; }
+  @media (max-width:640px) { .core-rack-slot-count { padding:3px 5px; font-size:.62rem; } .core-rack-names span { height:26px; } }
+  .core-rack-slots { position:relative; z-index:2; display:grid; gap:8px; margin-top:12px; }
+  .core-otb-slot { position:relative; z-index:2; display:grid; grid-template-columns:32px 1fr 32px; align-items:center; gap:10px; box-sizing:border-box; width:100%; height:48px; padding:6px 10px; border:1px solid #15803d; border-radius:7px; background:linear-gradient(180deg,#22c55e,#15803d); color:#f0fdf4; text-align:left; box-shadow:0 3px 0 #166534,0 8px 14px rgba(21,128,61,.2); cursor:pointer; pointer-events:auto; transform:translateZ(2px); transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease; }
+  .core-otb-slot:hover { transform:translateZ(4px) translateY(-1px); box-shadow:0 5px 0 #166534,0 12px 18px rgba(21,128,61,.28); }
+  .core-otb-slot:active { transform:translateZ(2px) scale(.98); }
+  .core-otb-slot.active { border-color:#60a5fa; box-shadow:0 0 0 2px rgba(59,130,246,.4),0 5px 0 #166534,0 14px 22px rgba(30,64,175,.25); transform:translateX(18px) translateZ(6px); }
+  .core-otb-slot.active:hover { transform:translateX(18px) translateZ(7px) translateY(-1px); }
+  .core-otb-slot span { pointer-events:none; }
+  .core-otb-index,.core-otb-count { display:grid; place-items:center; box-sizing:border-box; width:32px; height:32px; padding:0 2px; border-radius:6px; text-align:center; font-size:.6rem; font-weight:800; white-space:nowrap; }
+  .core-otb-index { background:rgba(6,78,59,.65); color:#dcfce7; }
+  .core-otb-body { display:grid; min-width:0; gap:3px; }
+  .core-otb-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.78rem; font-weight:800; }
+  .core-otb-meta { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#dcfce7; font-size:.66rem; font-weight:650; }
+  .core-otb-mini-ports { display:flex; gap:2px; height:7px; overflow:hidden; }
+  .core-otb-led { width:7px; height:7px; border-radius:2px; background:rgba(255,255,255,.28); }
+  .core-otb-led.occupied { background:#bef264; box-shadow:0 0 5px rgba(190,242,100,.8); }
+  .core-otb-count { background:rgba(6,78,59,.65); color:#ecfdf5; }
+  .core-empty { padding:34px 14px; text-align:center; color:var(--muted); font-size:.86rem; }
+  .core-migration-notice { margin-bottom:14px; padding:10px 12px; border:1px solid #fcd34d; border-radius:9px; background:#fffbeb; color:#92400e; font-size:.78rem; line-height:1.45; }
+  .core-detail-title { font-size:1.05rem; font-weight:750; }
+  .core-detail-meta { margin-top:5px; color:var(--muted); font-size:.82rem; }
+  .core-summary { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
+  .core-summary span { display:grid; place-items:center; min-width:64px; height:28px; padding:0 8px; border-radius:6px; background:#edf3ff; color:#1d4ed8; font-size:.75rem; font-weight:700; text-align:center; }
+  .core-summary span.core-summary-occupied { background:#dcfce7; color:#166534; }
+  .core-summary span.core-summary-empty { background:#f1f5f9; color:#64748b; }
+  .core-port-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); max-width:498px; gap:6px; margin:12px auto 16px; }
+  .core-port { display:grid; place-items:center; box-sizing:border-box; width:100%; aspect-ratio:1; padding:0; border:1px solid #cbd5e1; border-radius:7px; font-size:.68rem; font-weight:750; text-align:center; overflow:hidden; }
+  .core-port.occupied { border-color:#86efac; background:#dcfce7; color:#166534; }
+  .core-port.empty { border-color:#cbd5e1; background:#f8fafc; color:#64748b; }
+  .core-port:disabled { opacity:1; cursor:default; transform:none; box-shadow:none; }
+  .core-legend { display:flex; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:.75rem; }
+  .core-legend i { display:inline-block; width:10px; height:10px; margin-right:5px; border-radius:3px; vertical-align:middle; }
+  .core-legend i.occupied { background:#22c55e; }
+  .core-legend i.empty { background:#cbd5e1; }
+  .core-range-row { display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+  .core-range-row label { display:block; margin-bottom:4px; color:var(--muted); font-size:.72rem; font-weight:700; }
+  .core-range-row input,.core-range-row select { flex:1 1 90px; min-width:90px; }
+  .core-range-row button { flex:0 0 auto; white-space:nowrap; }
+  .core-delete { background:#dc2626; }
+  .core-delete:hover { background:#b91c1c; }
+
+  .table-wrap { background:white; border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background:#f7f9fd; padding:12px 16px; text-align:left; font-size:.7rem; text-transform:uppercase; letter-spacing:.065em; border-bottom:1px solid var(--line); font-weight:700; color:#78859a; }
+  td { padding:12px 16px; border-bottom:1px solid #edf0f5; font-size:.86rem; }
+  tbody tr { transition:background .15s; }
+  tbody tr:hover { background:#f5f8ff; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+  .badge { letter-spacing:.01em; }
+  .badge-hfc { background: #fef3c7; color: #92400e; }
+  .badge-ftth { background: #dbeafe; color: #1e40af; }
+  .badge-corporate { background: #dcfce7; color: #166534; }
+  .badge-none { background: #f1f5f9; color: #94a3b8; }
+  .badge-aktif { background: #dcfce7; color: #166534; }
+  .badge-dismantle { background: #fee2e2; color: #991b1b; }
+  .status-badge { margin-left: 6px; vertical-align: middle; }
+  .actions { display: flex; gap: 6px; }
+  .actions button { padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; }
+  .node-cards { display:none; }
+  .error { color: red; padding: 15px; background: #ffe6e6; border-radius: 8px; margin: 20px 0; }
+  .success { color: green; padding: 15px; background: #e6ffe6; border-radius: 8px; margin: 20px 0; }
+  .table-empty { text-align: center; padding: 60px 20px; color: #999; }
+  .pagination { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; background:#fff; border-top:1px solid #e8edf4; flex-wrap:wrap; }
+  .pagination-info { color:#64748b; font-size:.85rem; }
+  .pagination-actions { display:flex; align-items:center; gap:8px; }
+  .pagination-actions button { padding:7px 12px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:#334155; font-size:.85rem; }
+  .pagination-actions button:disabled { opacity:.45; cursor:not-allowed; }
+  .outage-modal input[type="checkbox"] { flex: 0 0 16px; min-width: 16px; width: 16px; height: 16px; padding: 0; margin: 0; accent-color: #2563eb; }
+  .outage-node-row { box-sizing: border-box; min-height: 58px; padding: 10px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #edf0f4; cursor: pointer; transition: background .15s; }
+  .outage-node-row:hover { background: #f5f8ff; }
+  .outage-node-code { color: #1d4ed8; font-size: .9rem; font-weight: 700; }
+  .outage-node-name { color: #64748b; font-size: .85rem; margin-top: 3px; }
+  .confirm-overlay { position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(15,23,42,.52); backdrop-filter:blur(4px); animation:confirmFadeIn .16s ease-out; }
+  .confirm-overlay[hidden] { display:none; }
+  .confirm-dialog { width:min(100%,440px); overflow:hidden; border:1px solid #e2e8f0; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(15,23,42,.28); animation:confirmPopIn .2s ease-out; }
+  .confirm-content { padding:26px 26px 20px; text-align:center; }
+  .confirm-icon { display:grid; place-items:center; width:58px; height:58px; margin:0 auto 16px; border-radius:18px; background:#fff1f2; color:#e11d48; font-size:27px; }
+  .confirm-title { margin:0 0 8px; color:#0f172a; font-size:1.18rem; font-weight:750; }
+  .confirm-description { margin:0; color:#64748b; font-size:.92rem; line-height:1.55; }
+  .confirm-target { display:block; margin-top:14px; padding:11px 13px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; color:#1e293b; font-size:.9rem; font-weight:700; overflow-wrap:anywhere; }
+  .confirm-warning { margin:13px 0 0; color:#9f1239; font-size:.8rem; }
+  .confirm-actions { display:flex; justify-content:flex-end; gap:10px; padding:16px 22px; border-top:1px solid #f1f5f9; background:#fafafa; }
+  .confirm-actions button { min-width:108px; padding:10px 15px; border:0; border-radius:9px; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; transition:transform .15s,background .15s; }
+  .confirm-actions button:hover { transform:translateY(-1px); }
+  .confirm-cancel { background:#e2e8f0; color:#334155; }
+  .confirm-cancel:hover { background:#cbd5e1; }
+  .confirm-delete { background:#e11d48; color:#fff; }
+  .confirm-delete:hover { background:#be123c; }
+  @keyframes confirmFadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes confirmPopIn { from { opacity:0; transform:translateY(8px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+  .app-dialog-overlay { position:fixed; inset:0; z-index:11000; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(15,23,42,.58); backdrop-filter:blur(5px); animation:confirmFadeIn .16s ease-out; }
+  .app-dialog-overlay[hidden] { display:none; }
+  .app-dialog { width:min(100%,420px); padding:24px; border:1px solid #e2e8f0; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(15,23,42,.3); animation:confirmPopIn .2s ease-out; text-align:center; }
+  .app-dialog-icon { display:grid; place-items:center; width:52px; height:52px; margin:0 auto 14px; border-radius:16px; background:#eff6ff; color:#2563eb; font-size:24px; font-weight:800; }
+  .app-dialog[data-tipe="success"] .app-dialog-icon { background:#dcfce7; color:#15803d; }
+  .app-dialog[data-tipe="warning"] .app-dialog-icon { background:#fef3c7; color:#b45309; }
+  .app-dialog[data-tipe="danger"] .app-dialog-icon { background:#ffe4e6; color:#be123c; }
+  .app-dialog-title { margin:0 0 8px; color:#0f172a; font-size:1.12rem; font-weight:750; }
+  .app-dialog-message { margin:0; color:#64748b; font-size:.9rem; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .app-dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:22px; }
+  .app-dialog-btn { min-width:104px; padding:10px 14px; border:0; border-radius:9px; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; transition:transform .15s,background .15s; }
+  .app-dialog-btn:hover { transform:translateY(-1px); }
+  .app-dialog-cancel { background:#e2e8f0; color:#334155; }
+  .app-dialog-ok { background:#2563eb; color:#fff; }
+  .app-dialog[data-tipe="success"] .app-dialog-ok { background:#16a34a; }
+  .app-dialog[data-tipe="warning"] .app-dialog-ok { background:#d97706; }
+  .app-dialog[data-tipe="danger"] .app-dialog-ok { background:#e11d48; }
+  @media (max-width:640px) { .app-dialog-actions { flex-direction:column-reverse; } .app-dialog-btn { width:100%; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+  #loadingOverlay { position:fixed; inset:0; z-index:2000; display:flex; align-items:center; justify-content:center; padding:24px; background:radial-gradient(ellipse at 50% 30%,rgba(91,131,231,.16),transparent 45%),linear-gradient(160deg,#f7f9fd 0%,#e9eff8 100%); }
+  #loadingOverlay[hidden] { display:none; }
+  .loading-card { width:min(100%,320px); padding:28px 24px; border:1px solid var(--line); border-radius:18px; background:var(--surface); box-shadow:0 18px 50px rgba(22,34,66,.14); text-align:center; }
+  .loading-spinner { width:42px; height:42px; margin:0 auto 18px; border:4px solid #dbe4f3; border-top-color:var(--brand); border-right-color:var(--brand); border-radius:50%; animation:spin .75s linear infinite; }
+  .loading-title { color:var(--ink); font-size:.95rem; font-weight:750; }
+  .loading-subtitle { margin-top:6px; color:var(--muted); font-size:.78rem; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #authPanel { max-width: 420px; margin: 40px auto; padding: 24px; background: white; border-radius: 12px; box-shadow: 0 1px 4px #0001; }
+  #authPanel input { width:100%; margin:8px 0; }
+  #authPanel button { width:100%; }
+  #userBar { display:flex; justify-content:flex-end; align-items:center; gap:12px; padding:10px 32px; background:#edf3ff; border-bottom:1px solid #dce7fb; font-size:.9rem; }
+  #authStatus { margin-top:12px; color:#b91c1c; }
+  .dashboard-shell { display:block; width:100%; max-width:none; min-height:calc(100vh - 102px); margin:0 auto; }
+  #dashboardApp[hidden] { display:none; }
+  .site-sidebar { display:flex; align-items:center; gap:8px; width:100%; padding:10px 24px; border-bottom:1px solid #dce5f2; background:rgba(255,255,255,.92); box-shadow:0 4px 16px rgba(27,48,91,.045); }
+  .site-sidebar-title { flex:0 0 auto; padding:0 8px 0 0; color:#8a97aa; font-size:.68rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+  .site-button { display:flex; flex:0 1 auto; flex-direction:column; align-items:flex-start; min-width:150px; margin:0; padding:9px 13px; border:1px solid transparent; border-radius:10px; background:transparent; color:#334155; text-align:left; transition:background .18s,border-color .18s,transform .18s; }
+  .site-button:hover { transform:translateY(-1px); }
+  .site-button:hover { background:#f1f5f9; color:#1d4ed8; }
+  .site-button.active { position:relative; border-color:#d5e1ff; background:linear-gradient(105deg,#edf3ff,#f7f9ff); color:#1d4ed8; box-shadow:0 4px 12px rgba(49,94,232,.08); }
+  .site-button.active::before { content:""; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:0 4px 4px 0; background:linear-gradient(#5c83ff,#315ee8); }
+  .site-button-name { font-size:.86rem; font-weight:700; }
+  .site-button-meta { margin-top:2px; color:#94a3b8; font-size:.68rem; font-weight:500; }
+  .site-button.active .site-button-meta { color:#2563eb; }
+  .dashboard-main { min-width:0; width:100%; }
+  .dashboard-main .container { max-width:none; }
+  .dashboard-main .container > #message:empty { display:none; }
+  .dashboard-main .container > #message:not(:empty) { margin-bottom:14px; }
+  .dashboard-main .container > #message .success,.dashboard-main .container > #message .error { border:1px solid #dce6f5; border-radius:12px; box-shadow:0 6px 18px rgba(22,34,66,.06); }
+  #dashboardContent { position:relative; }
+  #dashboardContent > .tabs { box-shadow:0 4px 16px rgba(24,44,79,.035); }
+  #viewNode > .stats { position:relative; }
+  #viewNode > .stats::before { content:"NETWORK OVERVIEW"; position:absolute; left:2px; top:-18px; color:#8995a8; font-size:.62rem; font-weight:800; letter-spacing:.16em; }
+  #viewNode > .stats { margin-top:14px; }
+  #viewNode > .stats .stat-card { min-height:106px; padding:18px 18px 16px 21px; }
+  #viewNode > .stats .stat-card::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:var(--stat-accent,#315ee8); }
+  #viewNode > .stats .stat-card::after { position:absolute; right:14px; top:13px; display:grid; place-items:center; width:31px; height:31px; border-radius:10px; background:var(--stat-soft,#edf3ff); color:var(--stat-accent,#315ee8); font-size:.95rem; font-weight:800; }
+  #viewNode > .stats .stat-card:nth-child(1) { --stat-accent:#315ee8; --stat-soft:#edf3ff; }
+  #viewNode > .stats .stat-card:nth-child(1)::after { content:"⌘"; }
+  #viewNode > .stats .stat-card:nth-child(2) { --stat-accent:#d68a12; --stat-soft:#fff6e3; }
+  #viewNode > .stats .stat-card:nth-child(2)::after { content:"〰"; }
+  #viewNode > .stats .stat-card:nth-child(3) { --stat-accent:#3675df; --stat-soft:#edf4ff; }
+  #viewNode > .stats .stat-card:nth-child(3)::after { content:"⌁"; }
+  #viewNode > .stats .stat-card:nth-child(4) { --stat-accent:#16a374; --stat-soft:#e8faf3; }
+  #viewNode > .stats .stat-card:nth-child(4)::after { content:"◎"; }
+  #viewNode > .stats .stat-card:nth-child(5) { --stat-accent:#8491a6; --stat-soft:#f0f3f7; }
+  #viewNode > .stats .stat-card:nth-child(5)::after { content:"…"; }
+  #viewNode > .controls { padding:12px; border:1px solid #e2e8f2; border-radius:14px; background:rgba(255,255,255,.82); box-shadow:0 5px 18px rgba(24,44,79,.045); }
+  #viewNode > .controls input { min-height:42px; }
+  #viewNode > .controls select { min-height:42px; }
+  #viewNode > .controls button { box-shadow:0 4px 10px rgba(49,94,232,.13); }
+  #viewNode > .table-wrap { overflow:visible; }
+  #viewNode > .table-wrap > table { width:100%; min-width:0; table-layout:fixed; }
+  #viewNode > .table-wrap th,
+  #viewNode > .table-wrap td { padding:10px 8px; font-size:.78rem; overflow-wrap:anywhere; }
+  #viewNode > .table-wrap th:nth-child(1) { width:8%; }
+  #viewNode > .table-wrap th:nth-child(2) { width:14%; }
+  #viewNode > .table-wrap th:nth-child(3) { width:8%; }
+  #viewNode > .table-wrap th:nth-child(4),
+  #viewNode > .table-wrap th:nth-child(5) { width:5%; }
+  #viewNode > .table-wrap th:nth-child(6) { width:7%; }
+  #viewNode > .table-wrap th:nth-child(7) { width:7%; }
+  #viewNode > .table-wrap th:nth-child(8) { width:6%; }
+  #viewNode > .table-wrap th:nth-child(9) { width:7%; }
+  #viewNode > .table-wrap th:nth-child(10) { width:13%; }
+  #viewNode > .table-wrap th:nth-child(11) { width:20%; }
+  #viewNode > .table-wrap td.actions { display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-width:0; }
+  #viewNode > .table-wrap td.actions button { flex:1 1 48px; min-width:0; min-height:32px; padding:5px 6px !important; font-size:.7rem !important; white-space:normal; }
+  #viewNode > .table-wrap .badge { white-space:normal; }
+  #viewNode > .table-wrap table thead th { position:sticky; top:0; z-index:1; }
+  .badge { box-shadow:inset 0 0 0 1px rgba(15,23,42,.035); }
+  .table-empty { background:linear-gradient(145deg,#fff,#f7f9fd); border:1px dashed #d7dfeb; border-radius:14px; }
+  #sitePlaceholder { max-width:760px; margin:56px auto; padding:28px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; box-shadow:0 1px 4px #0001; }
+  #sitePlaceholder h2 { margin-bottom:10px; color:#1e3a8a; }
+  #sitePlaceholder p { color:#64748b; }
+  @media (max-width: 760px) {
+    .dashboard-shell { display:block; }
+    .site-sidebar { display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; border-right:0; border-bottom:1px solid #e2e8f0; }
+    .site-sidebar-title { display:none; }
+    .site-button { flex:1 1 175px; min-width:0; width:auto; margin:0; }
+    .dashboard-main .container { padding:16px 14px; }
+    #viewNode > .table-wrap th,
+    #viewNode > .table-wrap td { padding:7px 4px; font-size:.68rem; }
+    #viewNode > .table-wrap th:nth-child(1) { width:9%; }
+    #viewNode > .table-wrap th:nth-child(2) { width:13%; }
+    #viewNode > .table-wrap th:nth-child(3) { width:7%; }
+    #viewNode > .table-wrap th:nth-child(4),
+    #viewNode > .table-wrap th:nth-child(5) { width:4%; }
+    #viewNode > .table-wrap th:nth-child(6) { width:7%; }
+    #viewNode > .table-wrap th:nth-child(7) { width:6%; }
+    #viewNode > .table-wrap th:nth-child(8) { width:6%; }
+    #viewNode > .table-wrap th:nth-child(9) { width:7%; }
+    #viewNode > .table-wrap th:nth-child(10) { width:12%; }
+    #viewNode > .table-wrap th:nth-child(11) { width:25%; }
+    #viewNode > .table-wrap td.actions { gap:2px; }
+    #viewNode > .table-wrap td.actions button { flex-basis:100%; padding:4px 2px !important; font-size:.62rem !important; }
+  }
+  @media (min-width:641px) and (max-width:760px) {
+    #viewNode > .table-wrap { overflow-x:auto; }
+    #viewNode > .table-wrap > table { width:940px; min-width:940px; table-layout:auto; }
+  }
+  @media (max-width: 900px) {
+    .core-layout { grid-template-columns:1fr; }
+    .core-rack-stage { min-height:580px; }
+  }
+  @media (max-width: 640px) {
+    header { padding:16px; }
+    header h1 { font-size:1.1rem; }
+    header p { font-size:.78rem; line-height:1.4; }
+    #userBar { padding:8px 12px; flex-wrap:wrap; font-size:.78rem; }
+    .dashboard-main .container { padding:14px 12px; }
+    .tabs { gap:2px; margin-bottom:14px; }
+    .tab-btn { padding:10px 12px; font-size:.82rem; }
+    .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-bottom:14px; }
+    .stat-card { padding:13px; }
+    .stat-card .label { font-size:.65rem; }
+    .stat-card .value { margin-top:5px; font-size:1.35rem; }
+    .controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .controls input { grid-column:1 / -1; width:100%; min-width:0; }
+    .controls select { width:100%; min-width:0; }
+    .controls button { width:100%; padding:9px 8px; font-size:.78rem; }
+    .table-wrap { overflow:visible; background:transparent; box-shadow:none; }
+    .table-wrap > table { display:none; }
+    .node-cards { display:grid; gap:10px; }
+    #viewNode > .stats { margin-top:12px; }
+    #viewNode > .stats::before { top:-15px; font-size:.57rem; }
+    #viewNode > .stats .stat-card { min-height:91px; padding:13px 12px 12px 15px; }
+    #viewNode > .stats .stat-card::after { right:9px; top:9px; width:25px; height:25px; border-radius:8px; font-size:.8rem; }
+    #viewNode > .stats .stat-card .value { max-width:calc(100% - 12px); font-size:1.25rem; }
+    #viewNode > .controls { padding:9px; border-radius:12px; }
+    .node-card { position:relative; overflow:hidden; border:1px solid #e1e8f2; border-radius:15px; background:linear-gradient(145deg,#fff 0%,#fff 72%,#f8faff 100%); box-shadow:0 4px 15px rgba(23,43,82,.065); transition:transform .2s,box-shadow .2s,border-color .2s; animation:cardEnter .3s ease both; }
+    .node-card::before { content:""; position:absolute; inset:0 auto 0 0; width:3px; background:linear-gradient(180deg,#4f7df0,#9ab5ff); }
+    .node-card:hover { transform:translateY(-2px); border-color:#c9d6f3; box-shadow:0 9px 22px rgba(15,23,42,.09); }
+    @keyframes cardEnter { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+    .node-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:14px 13px 12px 16px; border-bottom:1px solid #eef2f7; background:linear-gradient(105deg,rgba(246,249,255,.9),rgba(255,255,255,.6)); }
+    .node-card-name { min-width:0; color:#101b31; font-size:.96rem; font-weight:750; line-height:1.35; overflow-wrap:anywhere; }
+    .node-card-code { margin-top:4px; color:#64748b; font-size:.77rem; overflow-wrap:anywhere; }
+    .node-card-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 10px; padding:13px 13px 13px 16px; }
+    .node-card-detail { min-width:0; }
+    .node-card-label { display:block; margin-bottom:3px; color:#94a3b8; font-size:.62rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+    .node-card-value { color:#334155; font-size:.81rem; overflow-wrap:anywhere; }
+    .node-card-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:0 13px 13px 16px; }
+    .node-card-actions button { flex:1 1 90px; min-width:0; min-height:38px; padding:8px 12px; font-size:.78rem; }
+    .pagination { gap:8px; padding:11px 8px; }
+    .pagination-info { font-size:.75rem; }
+    header::before { right:14px; bottom:12px; font-size:.48rem; letter-spacing:.12em; }
+    header::after { right:-145px; }
+    .outage-modal { width: 100% !important; height: 90vh !important; }
+    .outage-modal-footer { flex-direction: column; }
+  }
+</style>
+<style>
+  :root { color-scheme:dark; --ink:#e5edf9; --muted:#9aacc5; --line:#33445e; --surface:#1b2940; --canvas:#101a2b; --brand:#6d91ff; --brand-dark:#4f76e8; --shadow:0 12px 30px rgba(0,0,0,.22); }
+  body { background:radial-gradient(ellipse at 85% 0%,rgba(72,111,207,.16),transparent 36%),linear-gradient(180deg,#111c2e 0%,#0d1726 100%); color:var(--ink); }
+  header { background:linear-gradient(112deg,#101a2b 0%,#172b4a 54%,#294b91 100%); box-shadow:0 10px 32px rgba(0,0,0,.28); }
+  #userBar { background:#17243a; color:#dbe6f6; border-color:#293a54; }
+  .site-sidebar { background:#141f31; border-color:#2c3d56; box-shadow:0 4px 16px rgba(0,0,0,.18); }
+  .site-sidebar-title,.site-button-meta { color:#8fa2bd; }
+  .site-button { color:#d4dfef; }
+  .site-button:hover { background:#1d2c44; color:#dbe7ff; }
+  .site-button.active { border-color:#3e5d99; background:linear-gradient(105deg,#1d3154,#22395f); color:#dce7ff; box-shadow:0 4px 14px rgba(0,0,0,.2); }
+  .site-button.active .site-button-meta { color:#9cb8ff; }
+  .tabs { background:#17243a; border-color:#2c3e58; }
+  .tab-btn { color:#a6b5ca; }
+  .tab-btn:hover { color:#c8d7ff; background:#202f48; }
+  .tab-btn.active { color:#dce7ff; border-color:#3c5277; background:#243754; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  .stat-card { background:#1a2940; border-color:#2d405c; box-shadow:var(--shadow); }
+  .stat-card .label { color:#9cacc2; }
+  .controls,#viewNode > .controls { background:rgba(24,37,57,.94); border-color:#30425c; box-shadow:0 5px 18px rgba(0,0,0,.18); }
+  input:not([type="checkbox"]),select,textarea { color:#e5edf9; background:#111d2f; border-color:#3a4c66 !important; }
+  input::placeholder,textarea::placeholder { color:#8294ad; }
+  select option { color:#e5edf9; background:#162338; }
+  .table-wrap { background:#18263b; border-color:#30415b; box-shadow:var(--shadow); }
+  th { background:#202f46; color:#a6b6cc; border-color:#34465f; }
+  td { color:#d6e0ef; border-color:#2b3b53; }
+  tbody tr:hover { background:#22334c; }
+  #viewNode > .table-wrap td.actions { background:#18263b; }
+  #viewNode > .table-wrap tbody tr:hover td.actions { background:#22334c; }
+  .pagination { background:#18263b; border-color:#30415b; }
+  .pagination-info { color:#a4b4ca; }
+  .pagination-actions button { color:#d6e0ef; background:#202f46; border-color:#3a4c66; }
+  .pagination-actions button:hover { background:#2a3c57; }
+  .node-card { background:linear-gradient(145deg,#1b2a40 0%,#1a293e 72%,#202f47 100%); border-color:#334761; box-shadow:0 4px 15px rgba(0,0,0,.2); }
+  .node-card-head { background:linear-gradient(105deg,rgba(34,51,76,.95),rgba(27,42,64,.8)); border-color:#33455f; }
+  .node-card-name { color:#e5edf9; }
+  .node-card-code,.node-card-value { color:#c0cde0; }
+  .node-card-label { color:#8fa2bd; }
+  .table-empty { color:#9aacc5; background:linear-gradient(145deg,#1a2940,#17243a); border-color:#3a4c66; }
+  #loadingOverlay { background:radial-gradient(ellipse at 50% 30%,rgba(91,131,231,.12),transparent 45%),linear-gradient(160deg,#101a2b 0%,#0b1423 100%); }
+  .loading-card { color:#e5edf9; background:#1a2940; border-color:#30415b; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+  .loading-spinner { border-color:#334761; border-top-color:#7898ff; border-right-color:#7898ff; }
+  .loading-title { color:#e5edf9; }
+  .loading-subtitle { color:#a6b5ca; }
+  .core-panel { background:#18263b; border-color:#30415b; }
+  .core-panel-title,.core-detail-title { color:#e5edf9; }
+  .core-panel-sub,.core-detail-meta,.core-empty,.core-legend { color:#a6b5ca; }
+  .core-rack-chip { border-color:#3a4c66; background:#202f46; color:#d6e0ef; }
+  .core-rack-chip.active { border-color:#7898ff; background:#243754; color:#dce7ff; }
+  .core-rack-stage { border-color:#344761; background:linear-gradient(155deg,#1b2a40,#152238); }
+  .core-rack-box { border-color:#3f5676; background:linear-gradient(145deg,#2a3c56,#1e2d43); box-shadow:14px 18px 28px rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.06); }
+  .core-rack-box::before { background:#1a283d; }
+  .core-rack-box::after { border-color:rgba(148,163,184,.18); background:repeating-linear-gradient(to bottom,rgba(148,163,184,.12) 0 1px,transparent 1px 52px); }
+  .core-rack-door { border-color:#435b7c; background:linear-gradient(145deg,rgba(49,70,95,.9),rgba(30,47,71,.9)); }
+  .core-rack-door::after { border-color:rgba(148,163,184,.22); background:linear-gradient(160deg,rgba(148,163,184,.12),rgba(15,23,42,.28)); }
+  .core-rack-head { border-color:rgba(148,163,184,.2); color:#d6e0ef; }
+  .core-rack-label { color:#93c5fd; }
+  .core-rack-names { color:#c8d7ff; }
+  .core-rack-names span { border-color:rgba(148,163,184,.22); background:rgba(148,163,184,.1); }
+  .core-rack-names .core-rack-name-empty { border-color:transparent; background:transparent; color:#8194ae; }
+  .core-rack-slot-count { background:rgba(96,165,250,.15); color:#bfdbfe; }
+  .core-otb-slot { border-color:#166534; background:linear-gradient(180deg,#16a34a,#14532d); color:#f0fdf4; box-shadow:0 3px 0 #052e16,0 8px 14px rgba(0,0,0,.28); }
+  .core-otb-slot.active { border-color:#60a5fa; background:linear-gradient(180deg,#22c55e,#166534); color:#ffffff; box-shadow:0 0 0 2px rgba(96,165,250,.45),0 5px 0 #052e16,0 14px 22px rgba(30,64,175,.3); }
+  .core-otb-index { background:rgba(6,78,59,.8); color:#dcfce7; }
+  .core-otb-meta { color:#bbf7d0; }
+  .core-otb-count { background:rgba(6,78,59,.82); color:#ecfdf5; }
+  .core-summary span { background:#243754; color:#b8d3ff; }
+  .core-summary span.core-summary-occupied { background:#164a3c; color:#9ce6c7; }
+  .core-summary span.core-summary-empty { background:#2b3b52; color:#a1b0c5; }
+  .core-port.occupied { border-color:#2f7a60; background:#164a3c; color:#9ce6c7; }
+  .core-port.empty { border-color:#3a4c66; background:#111d2f; color:#9aacc5; }
+  .core-range-row { border-color:#344761; }
+  .core-migration-notice { border-color:#a16207; background:#3b2f12; color:#fde68a; }
+  #authPanel { color:#e5edf9; background:#1a2940; border:1px solid #30415b; box-shadow:var(--shadow); }
+  #authPanel p { color:#a6b5ca; }
+  #modalNode > div,#modalRak > div { color:#e5edf9; background:#1a2940 !important; border:1px solid #344761; box-shadow:0 24px 70px rgba(0,0,0,.4); }
+  #modalNode label,#modalRak label { color:#c5d2e4; }
+  #modalNode h2,#modalRak h2 { color:#edf3fc; }
+  #sitePlaceholder { color:#e5edf9; background:#1a2940; border-color:#30415b; box-shadow:var(--shadow); }
+  #sitePlaceholder h2 { color:#c8d7ff; }
+  #sitePlaceholder p { color:#a6b5ca; }
+  .confirm-dialog,.outage-modal { color:#e5edf9 !important; background:#1a2940 !important; border-color:#344761 !important; }
+  .confirm-content,.outage-modal > div { color:#e5edf9; }
+  .confirm-title,.confirm-target { color:#e5edf9; }
+  .confirm-target { background:#111d2f; border-color:#354862; }
+  .confirm-description { color:#a6b5ca; }
+  .confirm-actions,.outage-modal-footer { background:#152238 !important; border-color:#30415b !important; }
+  .outage-modal [style*="background:white"],.outage-modal [style*="background:#f8fafc"] { background:#1a2940 !important; }
+  .outage-modal [style*="color:#1e293b"],.outage-modal [style*="color:#333"] { color:#e5edf9 !important; }
+  .app-dialog { color:#e5edf9 !important; background:#1a2940 !important; border-color:#344761 !important; }
+  .app-dialog-title { color:#edf3fc; }
+  .app-dialog-message { color:#a6b5ca; }
+  .app-dialog-cancel { background:#334761; color:#dbe6f5; }
+  .outage-node-row { border-color:#2d3e57; }
+  .outage-node-row:hover { background:#22334c; }
+  .outage-node-name { color:#a6b5ca; }
+  .badge-aktif { background:#164a3c; color:#9ce6c7; }
+  .badge-dismantle { background:#572c3a; color:#ffb6c1; }
+  .badge-hfc { background:#57451d; color:#f7d98b; }
+  .badge-ftth { background:#1e3c68; color:#b8d3ff; }
+  .badge-corporate { background:#1d4938; color:#a5e6bd; }
+  .badge-none { background:#2b3b52; color:#a1b0c5; }
+  .error { color:#ffc2ca; background:#4b2634; }
+  .success { color:#a8ebc7; background:#173d35; }
+  #modalNode { box-sizing:border-box; padding:16px; overflow-x:hidden; overflow-y:auto; }
+  #modalNode > div { box-sizing:border-box; width:min(600px,100%); max-width:100%; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); min-width:0; overflow-x:hidden; overflow-y:auto; padding:clamp(16px,4vw,30px) !important; }
+  #nodeForm,#nodeForm > div { width:100%; min-width:0; }
+  #nodeForm > div:first-child { grid-template-columns:minmax(0,1fr); }
+  #nodeForm input:not([type="checkbox"]),#nodeForm select,#nodeForm textarea { box-sizing:border-box; width:100%; min-width:0; }
+  #nodeForm input[type="checkbox"] { flex:0 0 16px; width:16px; min-width:16px; height:16px; margin:0; padding:0; accent-color:#7898ff; }
+  #statusField { min-width:0; }
+  .status-options { display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; width:100%; min-width:0; margin-top:8px; }
+  #nodeForm .status-option { display:inline-flex; flex:0 0 auto; align-items:center; gap:8px; min-width:0; white-space:nowrap; cursor:pointer; }
+  #nodeForm .status-option span { overflow-wrap:anywhere; }
+  #nodeForm > div:last-child { width:100%; min-width:0; }
+  @media (max-width:480px) {
+    #modalNode { align-items:flex-start !important; padding:10px; }
+    #modalNode > div { max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px); }
+  }
+  @media (max-width:760px) {
+    .site-sidebar { background:#141f31; border-color:#2c3d56; }
+    .node-card:hover { background:#1d2c43; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay" role="status" aria-live="polite">
+  <div class="loading-card">
+    <div class="loading-spinner" aria-hidden="true"></div>
+    <div class="loading-title">Memuat dashboard...</div>
+    <div class="loading-subtitle">Menyiapkan sesi dan data node</div>
+  </div>
+</div>
+
+<header>
+  <h1>📡 Dashboard Node HFC & FTTH</h1>
+  <p>Portfolio demo — menggunakan data sintetis, bukan data jaringan operasional</p>
+</header>
+
+<section id="authPanel" hidden>
+  <h2>Login Dashboard</h2>
+  <p>Masuk menggunakan akun yang telah diundang.</p>
+  <form id="loginForm">
+    <input id="loginEmail" type="email" placeholder="Email" autocomplete="username" required>
+    <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button type="submit">Masuk</button>
+  </form>
+  <div id="authStatus" role="status" aria-live="polite" style="margin-top:12px;padding:10px;border-radius:6px;background:#fef2f2;color:#991b1b;min-height:1.4em;"></div>
+</section>
+<div id="userBar" hidden><span id="userInfo"></span><button id="logoutButton" type="button" class="btn-ghost">Keluar</button></div>
+
+<div class="dashboard-shell" id="dashboardApp" hidden>
+  <aside class="site-sidebar" aria-label="Pilih site">
+    <div class="site-sidebar-title">Pilih Site</div>
+     <button type="button" class="site-button active" data-site="SITE ALPHA" onclick="pilihSite('SITE ALPHA')">
+       <span class="site-button-name">SITE ALPHA</span><span class="site-button-meta">Demo aktif</span>
+    </button>
+     <button type="button" class="site-button" data-site="SITE BRAVO" onclick="pilihSite('SITE BRAVO')">
+       <span class="site-button-name">SITE BRAVO</span><span class="site-button-meta">Demo aktif</span>
+    </button>
+     <button type="button" class="site-button" data-site="SITE CHARLIE" onclick="pilihSite('SITE CHARLIE')">
+       <span class="site-button-name">SITE CHARLIE</span><span class="site-button-meta">Demo aktif</span>
+    </button>
+     <button type="button" class="site-button" data-site="SITE DELTA" onclick="pilihSite('SITE DELTA')">
+       <span class="site-button-name">SITE DELTA</span><span class="site-button-meta">Demo aktif</span>
+    </button>
+     <button type="button" class="site-button" data-site="SITE ECHO" onclick="pilihSite('SITE ECHO')">
+       <span class="site-button-name">SITE ECHO</span><span class="site-button-meta">Demo aktif</span>
+    </button>
+  </aside>
+  <main class="dashboard-main">
+<div class="container" id="dashboardContent">
+  <div id="message"></div>
+
+  <!-- TAB NAVIGATION -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="node" onclick="switchTab('node')">📋 Node</button>
+    <button class="tab-btn" data-tab="rak" onclick="switchTab('rak')">🔧 Posisi Rak TX/RX</button>
+    <button class="tab-btn" data-tab="core" id="tabCore" onclick="switchTab('core')">🧩 Informasi Core OTB</button>
+  </div>
+
+  <!-- VIEW: NODE -->
+  <div id="viewNode" class="view active">
+    <div class="stats" id="stats"></div>
+
+    <div class="controls">
+      <input type="text" id="search" placeholder="Cari kode node, nama node, atau patch panel...">
+      <select id="filter">
+        <option value="">Semua Jenis</option>
+        <option value="HFC">HFC</option>
+        <option value="FTTH">FTTH</option>
+        <option value="CORPORATE">CORPORATE</option>
+        <option value="kosong">Belum Diisi</option>
+      </select>
+      <select id="filterStatus" hidden>
+        <option value="">Semua Status</option>
+        <option value="AKTIF">AKTIF</option>
+        <option value="DISMANTLE">DISMANTLE</option>
+      </select>
+      <button class="btn-outage" id="btnOutage">⚡ Outage Mass</button>
+      <button class="btn-ghost" id="btnPulihkan">♻️ Pulihkan Data</button>
+      <button class="btn-primary" id="btnTambah">＋ Tambah Node</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kode Node</th>
+            <th>Nama Node</th>
+            <th>Patch Panel / OTB</th>
+            <th>Core TX</th>
+            <th>Core RX</th>
+            <th>Jarak Data</th>
+            <th>Port GPON</th>
+            <th>Jenis</th>
+          <th>Status</th>
+            <th>Keterangan</th>
+            <th style="min-width:100px">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="node-cards" id="nodeCards"></div>
+      <div class="table-empty" id="empty" style="display:none">📭 Tidak ada data</div>
+      <div class="pagination" id="paginationNode"></div>
+    </div>
+  </div>
+
+  <!-- VIEW: RAK -->
+  <div id="viewRak" class="view">
+    <div class="stats" id="statsRak"></div>
+
+    <div class="controls">
+      <input type="text" id="rakSearch" placeholder="Cari kode node atau nama rak...">
+      <select id="rakFilterCmts">
+        <option value="">Semua CMTS</option>
+      </select>
+    </div>
+
+    <div class="table-wrap" style="overflow-x: auto;">
+      <table style="min-width: 1200px;">
+        <thead id="rakHead">
+          <tr>
+            <th>Kode</th>
+            <th>Nama</th>
+            <th>CMTS</th>
+            <th>Downstream</th>
+            <th>Upstream</th>
+            <th>Rack TX</th>
+            <th>Posisi Rak</th>
+            <th>Label DS</th>
+            <th>Label US</th>
+            <th>Patch Panel</th>
+            <th>Core TX</th>
+            <th>Core RX</th>
+            <th>Jarak OTDR</th>
+            <th>Jarak Update</th>
+            <th>Cumul</th>
+            <th style="min-width:80px">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyRak"></tbody>
+      </table>
+      <div class="table-empty" id="emptyRak" style="display:none">📭 Tidak ada data</div>
+      <div class="pagination" id="paginationRak"></div>
+    </div>
+  </div>
+
+  <div id="viewCore" class="view">
+    <div class="core-layout">
+      <div class="core-panel">
+        <div class="core-panel-head">
+          <div>
+            <div class="core-panel-title">Rack ODF</div>
+            <div class="core-panel-sub">Pilih rack untuk melihat OTB di dalamnya.</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnTambahCoreRack" class="btn-primary">＋ Tambah Rack</button>
+            <button type="button" id="btnEditCoreRack" class="btn-primary" style="background:#64748b">Edit Rack</button>
+            <button type="button" id="btnHapusCoreRack" class="core-delete">Hapus Rack</button>
+          </div>
+        </div>
+        <div class="core-rack-list" id="coreRackList"></div>
+        <div class="core-rack-stage" id="coreRackStage"></div>
+      </div>
+      <div class="core-panel">
+        <div class="core-panel-head">
+          <div>
+            <div class="core-panel-title">Detail OTB</div>
+            <div class="core-panel-sub">Klik port untuk memilih. Pilih status lalu klik Terapkan.</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnTambahCoreOtb" class="btn-primary">＋ Tambah OTB</button>
+            <button type="button" id="btnEditCoreOtb" class="btn-primary" style="background:#64748b">Edit OTB</button>
+            <button type="button" id="btnHapusCoreOtb" class="core-delete">Hapus OTB</button>
+          </div>
+        </div>
+        <div id="coreDetail"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<section id="sitePlaceholder" hidden aria-live="polite">
+  <h2 id="sitePlaceholderTitle"></h2>
+  <p id="sitePlaceholderMessage">Site demo belum dikonfigurasi.</p>
+  <p id="sitePlaceholderDetail" style="margin-top:12px">Setelah dataset site disiapkan di Supabase, site ini dapat ditampilkan secara terpisah.</p>
+</section>
+</main>
+</div>
+
+<!-- MODAL FORM NODE -->
+<div id="modalNode" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:999; align-items:center; justify-content:center;">
+  <div style="background:white; padding:30px; border-radius:12px; max-width:600px; max-height:80vh; overflow-y:auto; width:90%;">
+    <h2 id="modalTitle">Tambah Node</h2>
+    <form id="nodeForm">
+      <div style="display:grid; gap:12px; margin:20px 0;">
+        <div>
+          <label>Kode Node *</label>
+          <input type="text" id="fKode" required style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div>
+          <label>Nama Node</label>
+          <input type="text" id="fNama" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div>
+          <label>Jarak Data (km)</label>
+          <input type="number" id="fJarak" step="0.001" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div>
+          <label>Patch Panel / OTB</label>
+          <input type="text" id="fOtb" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label>Core TX</label>
+            <input type="number" id="fCoreTx" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;">
+          </div>
+          <div>
+            <label>Core RX</label>
+            <input type="number" id="fCoreRx" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;">
+          </div>
+        </div>
+        <div>
+          <label>Port GPON</label>
+          <input type="text" id="fGpon" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;">
+        </div>
+        <div>
+          <label>Jenis</label>
+          <select id="fJenis" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;">
+            <option value="">Belum Diisi</option>
+            <option value="HFC">HFC</option>
+            <option value="FTTH">FTTH</option>
+            <option value="CORPORATE">CORPORATE</option>
+          </select>
+        </div>
+        <div id="statusField" hidden>
+          <label>Status</label>
+      <div class="status-options">
+            <label class="status-option"><input type="checkbox" name="fStatus" value="AKTIF" checked> <span>AKTIF</span></label>
+            <label class="status-option"><input type="checkbox" name="fStatus" value="DISMANTLE"> <span>DISMANTLE</span></label>
+          </div>
+        </div>
+        <div>
+          <label>Keterangan</label>
+          <textarea id="fKet" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px; min-height:80px;"></textarea>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="btn-primary" style="flex:1">Simpan</button>
+        <button type="button" onclick="tutupModalNode()" style="flex:1; background:#999">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="confirmDeleteOverlay" class="confirm-overlay" hidden>
+  <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmDeleteTitle" aria-describedby="confirmDeleteDescription">
+    <div class="confirm-content">
+      <div class="confirm-icon" aria-hidden="true">⌫</div>
+      <h2 class="confirm-title" id="confirmDeleteTitle">Hapus node ini?</h2>
+      <p class="confirm-description" id="confirmDeleteDescription"></p>
+      <span class="confirm-target" id="confirmDeleteTarget"></span>
+      <p class="confirm-warning" id="confirmDeleteWarning"></p>
+    </div>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="confirmDeleteCancel">Batal</button>
+      <button type="button" class="confirm-delete" id="confirmDeleteAccept">Hapus node</button>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL FORM RAK -->
+<div id="modalRak" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:999; align-items:center; justify-content:center;">
+  <div style="background:white; padding:30px; border-radius:12px; max-width:600px; max-height:80vh; overflow-y:auto; width:90%;">
+    <h2 id="modalRakTitle">Edit Posisi Rak</h2>
+    <form id="rakForm">
+      <div style="display:grid; gap:12px; margin:20px 0;">
+        <div><label>Kode</label><input type="text" id="rKode" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>Nama</label><input type="text" id="rNama" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>CMTS</label><input type="text" id="rCmts" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>Downstream</label><input type="text" id="rDownstream" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>Upstream</label><input type="text" id="rUpstream" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div><label>Core TX</label><input type="number" id="rCoreTx" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+          <div><label>Core RX</label><input type="number" id="rCoreRx" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        </div>
+        <div><label>Jarak OTDR (km)</label><input type="number" id="rJarakOtdr" step="0.0001" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>Jarak Update (km)</label><input type="number" id="rJarakUpdate" step="0.0001" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>Cumul</label><input type="number" id="rCumul" step="0.001" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>Rack TX</label><input type="text" id="rRackTx" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>Posisi Rak</label><input type="text" id="rPosisiRak" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>Label Kabel DS</label><input type="text" id="rLabelKabelDs" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>Label Kabel US</label><input type="text" id="rLabelKabelUs" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+        <div><label>Patch Panel</label><input type="text" id="rPatchPanel" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;"></div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="btn-primary" style="flex:1">Simpan</button>
+        <button type="button" onclick="tutupModalRak()" style="flex:1; background:#999">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modalCoreRack" style="display:none; position:fixed; inset:0; z-index:1300; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; padding:16px;">
+  <div class="core-panel" style="width:min(100%,420px); max-height:86vh; overflow-y:auto;">
+    <div class="core-panel-title" id="coreRackModalTitle">Tambah Rack ODF</div>
+    <form id="coreRackForm" style="display:grid; gap:12px; margin-top:16px;">
+      <div><label>Kode Rack</label><input type="text" id="cRackKode" style="width:100%" placeholder="ODF 1"></div>
+      <div><label>Nama Rack/OTB 1</label><input type="text" id="cRackNama1" style="width:100%" placeholder="216 DBB"></div>
+      <div><label>Nama Rack/OTB 2</label><input type="text" id="cRackNama2" style="width:100%" placeholder="96kencanasari"></div>
+      <div><label>Nama Rack/OTB 3</label><input type="text" id="cRackNama3" style="width:100%" placeholder="72primary"></div>
+      <div><label>Nama Rack/OTB 4</label><input type="text" id="cRackNama4" style="width:100%" placeholder="Nama OTB 4"></div>
+      <div><label>Posisi</label><input type="text" id="cRackPosisi" style="width:100%" placeholder="Baris 1"></div>
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="btn-primary" id="coreRackSubmit" style="flex:1">Simpan</button>
+        <button type="button" onclick="tutupModalCoreRack()" style="flex:1; background:#999">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modalCoreOtb" style="display:none; position:fixed; inset:0; z-index:1300; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; padding:16px;">
+  <div class="core-panel" style="width:min(100%,460px); max-height:86vh; overflow-y:auto;">
+    <div class="core-panel-title" id="coreOtbModalTitle">Tambah OTB</div>
+    <form id="coreOtbForm" style="display:grid; gap:12px; margin-top:16px;">
+      <div><label>Rack</label><select id="cOtbRack" required style="width:100%"></select></div>
+      <div><label>Nama OTB</label><input type="text" id="cOtbNama" required style="width:100%" placeholder="OTB48"></div>
+      <div><label>Label Kabel</label><input type="text" id="cOtbLabel" style="width:100%" placeholder="216 DBB"></div>
+      <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;">
+        <div><label>Nomor Port Awal</label><input type="number" id="cOtbPortAwal" required min="1" max="432" value="1" style="width:100%"></div>
+        <div><label>Kapasitas</label><input type="number" id="cOtbKapasitas" required min="1" max="432" value="48" style="width:100%"></div>
+        <div><label>Urutan</label><input type="number" id="cOtbUrutan" min="0" value="0" style="width:100%"></div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="btn-primary" id="coreOtbSubmit" style="flex:1">Simpan</button>
+        <button type="button" onclick="tutupModalCoreOtb()" style="flex:1; background:#999">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Portfolio preview runs without Supabase and never connects to production.
+window.PORTFOLIO_DEMO = true;
+window.GRESIK_NODES = [];
+window.PAKIS_RACKS = [
+  {id:"demo-pakis-rack-1",kode:"NOD-2001",nama:"Node Demo Sentra",cmts:"CMTS-DEMO-B",rackDs:"RACK-B1",downstream:"DS-DEMO-02",rackUs:"RACK-B2",upstream:"US-DEMO-02",labelKabelDs:"LABEL-DS-02",labelKabelUs:"LABEL-US-02",patchPanel:"PP-DEMO-02",coreTx:31,coreRx:32,jarakAsli:"2.1 km"}
+];
+window.supabase = {createClient(){
+  const demoNodes = [
+    {id:"demo-001",kode:"NOD-1001",nama:"Node Demo Utara",jenis:"HFC",jarak:2.4,otb:"ODF-A / OTB-01",core_tx:11,core_rx:12,gpon:"",ket:"Data sintetis"},
+    {id:"demo-002",kode:"NOD-1002",nama:"Node Demo Taman",jenis:"FTTH",jarak:4.1,otb:"ODF-A / OTB-02",core_tx:21,core_rx:22,gpon:"GPON-DEMO-01",ket:"Data sintetis"},
+    {id:"demo-003",kode:"NOD-1003",nama:"Node Demo Sentra",jenis:"CORPORATE",jarak:1.8,otb:"ODF-B / OTB-01",core_tx:31,core_rx:32,gpon:"",ket:"Data sintetis"}
+  ];
+  const siteNames = ["SITE ALPHA","SITE BRAVO","SITE CHARLIE","SITE DELTA","SITE ECHO"];
+  const hubRows = siteNames.slice(1).flatMap((site, siteIndex) => demoNodes.slice(0, 2).map((node, nodeIndex) => ({
+    site,node_id:`${siteIndex+1}-${node.id}`,data:{...node,id:`${siteIndex+1}-${node.id}`,kode:`NOD-${siteIndex+2}00${nodeIndex+1}`,nama:`${node.nama} ${siteIndex+1}`},is_deleted:false
+  })));
+  const demoRacks = siteNames.map((site,index)=>({id:`rack-demo-${index+1}`,site,no:index+1,kode:`RACK-${String.fromCharCode(65+index)}`,nama:`Rack Demo ${String.fromCharCode(65+index)}`,cmts:`CMTS-DEMO-${String.fromCharCode(65+index)}`,downstream:`DS-DEMO-0${index+1}`,upstream:`US-DEMO-0${index+1}`,patch_panel:`PP-DEMO-0${index+1}`,core_tx:(index+1)*10+1,core_rx:(index+1)*10+2,jarak_otdr:2.4+index,jarak_update:2.5+index,cumul:4.9+index}));
+  const coreRacksDemo = siteNames.map((site,index)=>({id:`core-rack-${index+1}`,site,kode:`ODF-${String.fromCharCode(65+index)}`,nama:`Rack Demo ${String.fromCharCode(65+index)}`,posisi:`Baris ${index+1}`}));
+  const coreOtbsDemo = coreRacksDemo.map((rack,index)=>({id:`core-otb-${index+1}`,site:rack.site,rack_id:rack.id,nama:`OTB-DEMO-${index+1}`,label_kabel:`LABEL-${index+1}`,kapasitas:24,urutan:1,port_start:1}));
+  const corePortsDemo = coreOtbsDemo.flatMap(otb=>Array.from({length:24},(_,i)=>({otb_id:otb.id,port_number:i+1,status:i%5===0?"OCCUPIED":"EMPTY"})));
+  const demoTables = {
+    profiles:[{user_id:"demo-user",role:"viewer"}], nodes:demoNodes, racks:demoRacks,
+    node_lifecycle_status:[], hub_node_records:hubRows, core_odf_racks:coreRacksDemo, core_otbs:coreOtbsDemo, core_otb_ports:corePortsDemo
+  };
+  const emptyResult = () => ({data:[],error:null});
+  const query = table => {
+    let rows = [...(demoTables[table] || [])];
+    let selectedColumns = null;
+    let writeAttempted = false;
+    const api = {
+      select(columns){selectedColumns=columns;return api},
+      eq(column,value){rows=rows.filter(row=>row[column]===value);return api},
+      in(column,values){rows=rows.filter(row=>values.includes(row[column]));return api},
+      order(column){rows.sort((a,b)=>String(a[column]??"").localeCompare(String(b[column]??"")));return api},
+      range(from,to){rows=rows.slice(from,to+1);return api},
+      upsert(){writeAttempted=true;return api}, insert(){writeAttempted=true;return api},
+      update(){writeAttempted=true;return api}, delete(){writeAttempted=true;return api},
+      then(resolve,reject){const data=selectedColumns&&selectedColumns!=="*"?rows.map(row=>Object.fromEntries(selectedColumns.split(",").map(key=>[key,row[key]]))):rows;const result=writeAttempted?{data:null,error:{message:"Portfolio demo is read-only"}}:{data,error:null};return Promise.resolve(result).then(resolve,reject)},
+      single(){return Promise.resolve({data:rows[0]||null,error:rows.length?null:{message:"Demo profile unavailable"}})}
+    };
+    return api;
+  };
+  return {from:query,auth:{
+    getSession:async()=>({data:{session:{user:{id:"demo-user",email:"demo@example.invalid"}}},error:null}),
+    signInWithPassword:async()=>({data:{user:{id:"demo-user",email:"demo@example.invalid"}},error:null}),
+    signOut:async()=>({error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})
+  }};
+}};
+</script>
+<script>
+// ============================================================
+// GLOBAL STATE
+// ============================================================
+let nodes = [];
+let racks = [];
+const authStatusElement = document.getElementById("authStatus");
+function setAuthStatus(text, isError = false) {
+  authStatusElement.textContent = text;
+  authStatusElement.style.background = isError ? "#fef2f2" : "#eff6ff";
+  authStatusElement.style.color = isError ? "#991b1b" : "#1e40af";
+}
+
+const loadingOverlay = document.getElementById("loadingOverlay");
+function tampilkanLoading() {
+  loadingOverlay.hidden = false;
+  document.getElementById("authPanel").hidden = true;
+}
+function sembunyikanLoading() {
+  loadingOverlay.hidden = true;
+}
+function tampilkanFormLogin() {
+  sembunyikanLoading();
+  document.getElementById("dashboardApp").hidden = true;
+  document.getElementById("sitePlaceholder").hidden = true;
+  document.getElementById("userBar").hidden = true;
+  document.getElementById("authPanel").hidden = false;
+}
+function tampilkanDashboard() {
+  sembunyikanLoading();
+  document.getElementById("authPanel").hidden = true;
+  document.getElementById("dashboardApp").hidden = false;
+  document.getElementById("userBar").hidden = false;
+}
+
+if (!window.supabase?.createClient) {
+  setAuthStatus("Library Supabase tidak berhasil dimuat. Periksa koneksi internet atau coba reload halaman.", true);
+  tampilkanFormLogin();
+  throw new Error("Supabase JS client failed to load from CDN");
+}
+
+const supabaseClient = window.supabase.createClient("http://localhost.invalid", "DEMO_ONLY_NO_NETWORK");
+let currentUser = null;
+let currentRole = null;
+const CORE_MAX_OTB = 12;
+const CORE_RACK_TABLE = "core_odf_racks";
+const CORE_OTB_TABLE = "core_otbs";
+const CORE_PORT_TABLE = "core_otb_ports";
+let coreRacks = [];
+let coreOtbs = [];
+let corePorts = new Map();
+let coreSchemaReady = false;
+let corePortStartReady = true;
+let coreLoadError = "";
+let selectedCoreRackId = null;
+let selectedCoreOtbId = null;
+let coreEditModeRack = false;
+let coreEditRackId = null;
+let coreEditModeOtb = false;
+let coreEditOtbId = null;
+let coreRangeOtbId = null;
+let coreRangeDari = null;
+let coreRangeSampai = null;
+let coreRangeStatus = "EMPTY";
+
+function nodeFromDb(n) {
+  return { id:n.id, kode:n.kode, nama:n.nama, jenis:n.jenis, jarak:n.jarak, otb:n.otb, coreTx:n.core_tx, coreRx:n.core_rx, gpon:n.gpon, ket:n.ket, status:"AKTIF" };
+}
+function nodeToDb(n) {
+  return { id:String(n.id), kode:n.kode || "", nama:n.nama || "", jenis:n.jenis || "", jarak:n.jarak ?? null, otb:n.otb || "", core_tx:n.coreTx ?? null, core_rx:n.coreRx ?? null, gpon:n.gpon || "", ket:n.ket || "" };
+}
+function rackFromDb(r) {
+  return { id:r.id, site:r.site, no:r.no, kode:r.kode, nama:r.nama, patchPanel:r.patch_panel, coreTx:r.core_tx, coreRx:r.core_rx, jarakOtdr:r.jarak_otdr, jarakUpdate:r.jarak_update, cumul:r.cumul, labelKabelDs:r.label_kabel_ds, rackTx:r.rack_tx, cmts:r.cmts, downstream:r.downstream, labelKabelUs:r.label_kabel_us, posisiRak:r.posisi_rak, upstream:r.upstream };
+}
+function rackToDb(r) {
+  return { id:String(r.id), no:r.no ?? null, kode:r.kode || "", nama:r.nama || "", patch_panel:r.patchPanel ?? null, core_tx:r.coreTx ?? null, core_rx:r.coreRx ?? null, jarak_otdr:r.jarakOtdr ?? null, jarak_update:r.jarakUpdate ?? null, cumul:r.cumul ?? null, label_kabel_ds:r.labelKabelDs ?? null, rack_tx:r.rackTx ?? null, cmts:r.cmts ?? null, downstream:r.downstream ?? null, label_kabel_us:r.labelKabelUs ?? null, posisi_rak:r.posisiRak ?? null, upstream:r.upstream ?? null };
+}
+
+// ============================================================
+// STORAGE FUNCTIONS
+// ============================================================
+async function simpanData(node) {
+  if (window.PORTFOLIO_DEMO) { tampilkanToast("Demo read-only: data tidak diubah"); return; }
+  const { error } = await supabaseClient.from("nodes").upsert(nodeToDb(node));
+  if (error) { tampilkanToast(`Gagal menyimpan Node: ${error.message}`); throw error; }
+}
+
+async function simpanDataRak(rack) {
+  if (window.PORTFOLIO_DEMO) { tampilkanToast("Demo read-only: data tidak diubah"); return; }
+  const { error } = await supabaseClient.from("racks").upsert(rackToDb(rack));
+  if (error) { tampilkanToast(`Gagal menyimpan Rak: ${error.message}`); throw error; }
+}
+
+const msg = document.getElementById("message");
+const statsDiv = document.getElementById("stats");
+const statsDivRak = document.getElementById("statsRak");
+const tbody = document.getElementById("tbody");
+const nodeCards = document.getElementById("nodeCards");
+const empty = document.getElementById("empty");
+const search = document.getElementById("search");
+const filter = document.getElementById("filter");
+const filterStatus = document.getElementById("filterStatus");
+
+const tbodyRak = document.getElementById("tbodyRak");
+const rakHead = document.getElementById("rakHead");
+const emptyRak = document.getElementById("emptyRak");
+const rakSearch = document.getElementById("rakSearch");
+const rakFilterCmts = document.getElementById("rakFilterCmts");
+
+let currentTab = "node";
+let currentSite = "SITE ALPHA";
+let pakisEditMode = false;
+let rungkutEditMode = false;
+let sidoarjoEditMode = false;
+let gresikEditMode = false;
+const NODE_STATUS_TABLE = "demo_node_lifecycle_status";
+const HUB_NODE_RECORDS_TABLE = "demo_hub_node_records";
+const SITES = ["SITE ALPHA", "SITE BRAVO", "SITE CHARLIE", "SITE DELTA", "SITE ECHO"];
+const HUB_SITES = ["SITE BRAVO", "SITE CHARLIE", "SITE DELTA", "SITE ECHO"];
+
+function coreRacksSite() {
+  return coreRacks.filter(rack => rack.site === currentSite);
+}
+
+function coreOtbsSite() {
+  const rackIds = new Set(coreRacksSite().map(rack => rack.id));
+  return coreOtbs.filter(otb => otb.site === currentSite && rackIds.has(otb.rack_id));
+}
+
+function coreOtbsRack(rackId) {
+  return coreOtbsSite()
+    .filter(otb => otb.rack_id === rackId)
+    .sort((a, b) => Number(a.urutan || 0) - Number(b.urutan || 0) || String(a.nama).localeCompare(String(b.nama)))
+    .slice(0, CORE_MAX_OTB);
+}
+
+function coreNomorAwal(otb) {
+  return Math.min(Math.max(parseInt(otb?.port_start, 10) || 1, 1), 432);
+}
+
+function coreNomorAkhir(otb) {
+  return Math.min(coreNomorAwal(otb) + Number(otb?.kapasitas || 1) - 1, 432);
+}
+
+function coreRentangLabel(otb) {
+  return `${coreNomorAwal(otb)}–${coreNomorAkhir(otb)}`;
+}
+
+function coreLabelKabel(otb) {
+  return String(otb?.label_kabel || "").trim().toLowerCase();
+}
+
+function coreKodeRack(rack) {
+  const kode = String(rack?.kode || "").trim();
+  if (!kode) return "ODF";
+  return /^odf\s*\d*/i.test(kode) ? kode : `ODF ${kode}`;
+}
+
+const CORE_NAMA_RACK_INPUTS = 4;
+
+function coreNamaRackList(rack) {
+  return String(rack?.nama || "")
+    .split(/[\n,;|]+/)
+    .map(nama => nama.replace(/^[\s•\-–—]+/, "").trim())
+    .filter(Boolean);
+}
+
+function isiCoreRackNamaInputs(nama) {
+  const daftar = coreNamaRackList({nama}).slice(0, CORE_NAMA_RACK_INPUTS);
+  for (let index = 1; index <= CORE_NAMA_RACK_INPUTS; index += 1) {
+    const input = document.getElementById(`cRackNama${index}`);
+    if (input) input.value = daftar[index - 1] || "";
+  }
+}
+
+function kumpulkanCoreRackNama() {
+  const daftar = [];
+  for (let index = 1; index <= CORE_NAMA_RACK_INPUTS; index += 1) {
+    const nilai = document.getElementById(`cRackNama${index}`)?.value.trim();
+    if (nilai) daftar.push(nilai);
+  }
+  return daftar.join(", ");
+}
+
+function coreRentangBentrok(otbBaru) {
+  const label = coreLabelKabel(otbBaru);
+  if (!label) return null;
+  const awal = coreNomorAwal(otbBaru);
+  const akhir = awal + Number(otbBaru.kapasitas || 0) - 1;
+  return coreOtbs.find(otb => {
+    if (otb.id === otbBaru.id || otb.site !== otbBaru.site || coreLabelKabel(otb) !== label) return false;
+    const awalLain = coreNomorAwal(otb);
+    const akhirLain = awalLain + Number(otb.kapasitas || 0) - 1;
+    return awal <= akhirLain && awalLain <= akhir;
+  }) || null;
+}
+
+const nodesBySite = Object.create(null);
+let racksKusuma = [];
+
+function isLocalEditMode() {
+  return pakisEditMode || rungkutEditMode || sidoarjoEditMode || gresikEditMode;
+}
+
+function terapkanStatusMap(records, statusMap = {}) {
+  return records.map(node => ({...node, status:String(statusMap[String(node.id)] || node.status || "AKTIF").toUpperCase()}));
+}
+
+async function ambilSemuaBaris(table, columns, options = {}) {
+  const hasil = [];
+  const ukuran = 1000;
+  let dari = 0;
+  while (true) {
+    let query = supabaseClient.from(table).select(columns);
+    if (options.sites) query = query.in("site", options.sites);
+    if (options.order) query = query.order(options.order);
+    const { data, error } = await query.range(dari, dari + ukuran - 1);
+    if (error) throw new Error(`Supabase: ${error.message}`);
+    hasil.push(...(data || []));
+    if (!data || data.length < ukuran) break;
+    dari += ukuran;
+  }
+  return hasil;
+}
+
+async function muatSemuaDataSite() {
+  const [statusRows, hubRows, nodeRows, rackRows] = await Promise.all([
+    ambilSemuaBaris(NODE_STATUS_TABLE, "site,node_id,status", {sites:SITES}),
+    ambilSemuaBaris(HUB_NODE_RECORDS_TABLE, "site,node_id,data,is_deleted", {sites:HUB_SITES}),
+    ambilSemuaBaris("nodes", "*", {order:"kode"}),
+    ambilSemuaBaris("racks", "*", {order:"no"})
+  ]);
+
+  const statusBySite = Object.create(null);
+  for (const row of statusRows) {
+    if (!statusBySite[row.site]) statusBySite[row.site] = {};
+    statusBySite[row.site][String(row.node_id)] = row.status;
+  }
+
+  for (const site of HUB_SITES) {
+    const records = hubRows
+      .filter(row => row.site === site && !row.is_deleted && row.data)
+      .map(row => ({...row.data, id: String(row.node_id)}));
+    nodesBySite[site] = terapkanStatusMap(records, statusBySite[site] || {});
+  }
+
+  if (Array.isArray(window.GRESIK_NODES)) {
+    const gresikMap = new Map();
+    for (const node of window.GRESIK_NODES) {
+      gresikMap.set(String(node.id), {...node, id: String(node.id)});
+    }
+    for (const row of hubRows.filter(row => row.site === "SITE ECHO" && !row.is_deleted && row.data)) {
+      gresikMap.set(String(row.node_id), {...row.data, id: String(row.node_id)});
+    }
+    for (const row of hubRows.filter(row => row.site === "SITE ECHO" && row.is_deleted)) {
+      gresikMap.delete(String(row.node_id));
+    }
+    nodesBySite["SITE ECHO"] = terapkanStatusMap([...gresikMap.values()], statusBySite["SITE ECHO"] || {});
+  }
+
+  const kusuma = nodeRows.map(nodeFromDb);
+  nodesBySite["SITE ALPHA"] = terapkanStatusMap(kusuma, statusBySite["SITE ALPHA"] || {});
+  racksKusuma = rackRows.map(rackFromDb);
+  racks = racksKusuma;
+  isiFilterCmts();
+}
+
+function isiFilterCmts() {
+  const cmtsSet = new Set(racks.filter(r => r.cmts).map(r => r.cmts));
+  const cmtsOpt = [...cmtsSet].sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  rakFilterCmts.innerHTML = `<option value="">Semua CMTS</option>${cmtsOpt}`;
+}
+
+function buatIdCore(prefix) {
+  const unik = globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return `${prefix}-${unik}`;
+}
+
+function coreBisaEdit() {
+  return currentRole === "admin" || currentRole === "editor";
+}
+
+function coreBisaHapus() {
+  return currentRole === "admin";
+}
+
+function coreStatusLabel(status) {
+  return status === "OCCUPIED" ? "Terisi" : "Kosong";
+}
+
+function corePesanError(error) {
+  return [error?.message, error?.details, error?.hint, error?.code].filter(Boolean).join(" · ");
+}
+
+function coreStatusPort(otbId, port) {
+  return corePorts.get(`${otbId}|${port}`) || "EMPTY";
+}
+
+function coreRingkasan(otb) {
+  let terisi = 0;
+  for (let port = 1; port <= Number(otb.kapasitas); port += 1) {
+    if (coreStatusPort(otb.id, port) === "OCCUPIED") terisi += 1;
+  }
+  return {terisi, kosong:Number(otb.kapasitas) - terisi};
+}
+
+function coreMiniPortHtml(otb) {
+  const jumlah = Math.min(Number(otb.kapasitas), 16);
+  const leds = [];
+  for (let port = 1; port <= jumlah; port += 1) {
+    const status = coreStatusPort(otb.id, port);
+    leds.push(`<i class="core-otb-led ${status === "OCCUPIED" ? "occupied" : "empty"}"></i>`);
+  }
+  return `<span class="core-otb-mini-ports">${leds.join("")}</span>`;
+}
+
+function coreResetRange(otb) {
+  coreRangeOtbId = otb.id;
+  coreRangeDari = 1;
+  coreRangeSampai = Number(otb.kapasitas);
+  coreRangeStatus = "EMPTY";
+}
+
+function coreClampRange(otb) {
+  const kapasitas = Number(otb.kapasitas);
+  if (coreRangeOtbId !== otb.id) coreResetRange(otb);
+  coreRangeDari = Math.min(Math.max(parseInt(coreRangeDari, 10) || 1, 1), kapasitas);
+  coreRangeSampai = Math.min(Math.max(parseInt(coreRangeSampai, 10) || kapasitas, 1), kapasitas);
+  if (coreRangeDari > coreRangeSampai) [coreRangeDari, coreRangeSampai] = [coreRangeSampai, coreRangeDari];
+}
+
+async function muatDataCoreOtb() {
+  try {
+    const muatTabel = kolomOtb => Promise.all([
+      ambilSemuaBaris(CORE_RACK_TABLE, "id,site,kode,nama,posisi", {sites:SITES}),
+      ambilSemuaBaris(CORE_OTB_TABLE, kolomOtb, {sites:SITES}),
+      ambilSemuaBaris(CORE_PORT_TABLE, "otb_id,port_number,status", {})
+    ]);
+    let hasil;
+    try {
+      hasil = await muatTabel("id,site,rack_id,nama,label_kabel,kapasitas,urutan,port_start");
+      corePortStartReady = true;
+    } catch (error) {
+      if (!/port_start/i.test(String(error?.message || error || ""))) throw error;
+      hasil = await muatTabel("id,site,rack_id,nama,label_kabel,kapasitas,urutan");
+      corePortStartReady = false;
+    }
+    const [rackRows, otbRows, portRows] = hasil;
+    coreRacks = rackRows.map(rack => ({...rack}));
+    coreOtbs = otbRows.map(otb => ({...otb, port_start: coreNomorAwal(otb)}));
+    const otbIds = new Set(coreOtbs.map(otb => otb.id));
+    corePorts = new Map(portRows
+      .filter(row => otbIds.has(row.otb_id))
+      .map(row => [`${row.otb_id}|${Number(row.port_number)}`, row.status]));
+    const racksSite = coreRacksSite();
+    if (!racksSite.some(rack => rack.id === selectedCoreRackId)) selectedCoreRackId = racksSite[0]?.id || null;
+    const rackOtbs = coreOtbsRack(selectedCoreRackId);
+    if (!rackOtbs.some(otb => otb.id === selectedCoreOtbId)) selectedCoreOtbId = rackOtbs[0]?.id || null;
+    coreSchemaReady = true;
+    coreLoadError = "";
+  } catch (error) {
+    coreSchemaReady = false;
+    coreLoadError = error.message;
+  }
+}
+
+function pilihCoreRack(id) {
+  selectedCoreRackId = id;
+  const rackOtbs = coreOtbsRack(id);
+  selectedCoreOtbId = rackOtbs[0]?.id || null;
+  renderCoreOtb();
+}
+
+function pilihCoreOtb(id) {
+  selectedCoreOtbId = id;
+  renderCoreOtb();
+}
+
+function renderCoreOtb() {
+  const btnRack = document.getElementById("btnTambahCoreRack");
+  const btnEditRack = document.getElementById("btnEditCoreRack");
+  const btnOtb = document.getElementById("btnTambahCoreOtb");
+  const btnEditOtb = document.getElementById("btnEditCoreOtb");
+  const btnHapusRack = document.getElementById("btnHapusCoreRack");
+  const btnHapusOtb = document.getElementById("btnHapusCoreOtb");
+  const rackList = document.getElementById("coreRackList");
+  const rackStage = document.getElementById("coreRackStage");
+  const detail = document.getElementById("coreDetail");
+  btnRack.hidden = !coreBisaEdit();
+  btnEditRack.hidden = !coreBisaEdit() || !selectedCoreRackId;
+  btnOtb.hidden = !coreBisaEdit() || !selectedCoreRackId;
+  btnEditOtb.hidden = !coreBisaEdit() || !selectedCoreOtbId;
+  btnHapusRack.hidden = !coreBisaHapus() || !selectedCoreRackId;
+  btnHapusOtb.hidden = !coreBisaHapus() || !selectedCoreOtbId;
+  if (!coreSchemaReady) {
+    rackList.innerHTML = "";
+    rackStage.innerHTML = `<div class="core-empty">Tabel Supabase Core OTB belum tersedia. Jalankan file <strong>core-otb.sql</strong> di SQL Editor Supabase.</div>`;
+    detail.innerHTML = `<div class="core-empty">${escapeHtml(coreLoadError || "Data OTB belum dapat dimuat.")}</div>`;
+    return;
+  }
+  const racksSite = coreRacksSite();
+  if (!racksSite.some(rack => rack.id === selectedCoreRackId)) selectedCoreRackId = racksSite[0]?.id || null;
+  const rackOtbs = coreOtbsRack(selectedCoreRackId);
+  if (!rackOtbs.some(otb => otb.id === selectedCoreOtbId)) selectedCoreOtbId = rackOtbs[0]?.id || null;
+  const rack = racksSite.find(item => item.id === selectedCoreRackId);
+  rackList.innerHTML = racksSite.length
+    ? racksSite.map(rack => `<button type="button" class="core-rack-chip ${rack.id === selectedCoreRackId ? "active" : ""}" data-core-rack="${escapeHtml(rack.id)}">${escapeHtml(rack.kode || rack.nama || "Rack")}</button>`).join("")
+    : '<div class="core-empty">Belum ada rack ODF. Tambahkan rack untuk memulai.</div>';
+  if (!selectedCoreRackId) {
+    rackStage.innerHTML = '<div class="core-empty">Belum ada rack yang dipilih.</div>';
+  } else if (!rackOtbs.length) {
+    rackStage.innerHTML = '<div class="core-empty">Belum ada OTB di rack ini. Tambahkan OTB terlebih dahulu.</div>';
+  } else {
+    rackStage.innerHTML = `<div class="core-rack-box" data-core-rack-box="${escapeHtml(rack?.id || selectedCoreRackId)}">
+      <div class="core-rack-door left"></div>
+      <div class="core-rack-door right"></div>
+      <div class="core-rack-head">
+        <span class="core-rack-label">${escapeHtml(coreKodeRack(rack))}:</span>
+        <span class="core-rack-slot-count">${rackOtbs.length}/${CORE_MAX_OTB} SLOT</span>
+        <div class="core-rack-names">${coreNamaRackList(rack).length ? coreNamaRackList(rack).map(nama => `<span title="${escapeHtml(nama)}">${escapeHtml(nama)}</span>`).join("") : '<span class="core-rack-name-empty">Nama rack belum diisi</span>'}</div>
+      </div>
+      <div class="core-rack-slots">${rackOtbs.map((otb, index) => {
+        const ringkasan = coreRingkasan(otb);
+        return `<button type="button" class="core-otb-slot" data-core-otb="${escapeHtml(otb.id)}" aria-label="Pilih OTB ${escapeHtml(otb.nama)}">
+          <span class="core-otb-index">${String(index + 1).padStart(2, "0")}</span>
+          <span class="core-otb-body">
+            <span class="core-otb-name">${escapeHtml(otb.nama)}</span>
+            <span class="core-otb-meta">${escapeHtml(otb.label_kabel || "Fiber")} · ${coreRentangLabel(otb)}</span>
+            ${coreMiniPortHtml(otb)}
+          </span>
+          <span class="core-otb-count">${ringkasan.terisi}/${otb.kapasitas}</span>
+        </button>`;
+      }).join("")}</div>
+    </div>`;
+  }
+  const otb = rackOtbs.find(item => item.id === selectedCoreOtbId);
+  let portAwal = 1;
+  let portAkhir = 1;
+  if (!otb) {
+    detail.innerHTML = '<div class="core-empty">Pilih OTB untuk melihat port-portnya.</div>';
+  } else {
+    coreClampRange(otb);
+    portAwal = coreNomorAwal(otb);
+    portAkhir = coreNomorAkhir(otb);
+    const ringkasan = coreRingkasan(otb);
+    const ports = [];
+    for (let slot = 1; slot <= Number(otb.kapasitas); slot += 1) {
+      const nomor = portAwal + slot - 1;
+      const status = coreStatusPort(otb.id, slot);
+      const kelas = status === "OCCUPIED" ? "occupied" : "empty";
+      ports.push(`<button type="button" class="core-port ${kelas}" data-core-port="${slot}" title="Port ${nomor}: ${coreStatusLabel(status)}" ${coreBisaEdit() ? "" : "disabled"}>${String(nomor).padStart(2, "0")}</button>`);
+    }
+    detail.innerHTML = `
+      ${corePortStartReady ? "" : '<div class="core-migration-notice">Jalankan migrasi <strong>core-otb.sql</strong> di Supabase untuk mengaktifkan nomor awal port.</div>'}
+      <div class="core-detail-title">${escapeHtml(otb.nama)}</div>
+      <div class="core-detail-meta">${escapeHtml(otb.label_kabel || "Label kabel belum diisi")} · Port ${portAwal}–${portAkhir} · Kapasitas ${Number(otb.kapasitas)} slot</div>
+      <div class="core-summary"><span>${coreRentangLabel(otb)}</span><span class="core-summary-occupied">${ringkasan.terisi} terisi</span><span class="core-summary-empty">${ringkasan.kosong} kosong</span></div>
+      <div class="core-port-grid">${ports.join("")}</div>
+      <div class="core-legend"><span><i class="occupied"></i>Terisi</span><span><i class="empty"></i>Kosong</span></div>
+      ${coreBisaEdit() ? `<div class="core-range-row">
+        <div><label>Dari</label><input type="number" id="coreRangeFrom" min="${portAwal}" max="${portAkhir}" value="${portAwal + coreRangeDari - 1}"></div>
+        <div><label>Sampai</label><input type="number" id="coreRangeTo" min="${portAwal}" max="${portAkhir}" value="${portAwal + coreRangeSampai - 1}"></div>
+        <div><label>Status</label><select id="coreRangeStatus"><option value="OCCUPIED" ${coreRangeStatus === "OCCUPIED" ? "selected" : ""}>Terisi</option><option value="EMPTY" ${coreRangeStatus === "EMPTY" ? "selected" : ""}>Kosong</option></select></div>
+        <button type="button" id="coreRangeApply" class="btn-primary">Terapkan</button>
+      </div>` : ""}`;
+  }
+  rackList.querySelectorAll("[data-core-rack]").forEach(button => {
+    button.addEventListener("click", () => pilihCoreRack(button.dataset.coreRack));
+  });
+  rackStage.querySelectorAll("[data-core-otb]").forEach(button => {
+    button.addEventListener("click", () => pilihCoreOtb(button.dataset.coreOtb));
+  });
+  detail.querySelectorAll("[data-core-port]").forEach(button => {
+    button.addEventListener("click", () => pilihPortCore(Number(button.dataset.corePort)));
+  });
+  document.getElementById("coreRangeFrom")?.addEventListener("change", event => {
+    const slot = (parseInt(event.target.value, 10) || portAwal) - portAwal + 1;
+    coreRangeDari = Math.min(Math.max(slot, 1), Number(otb.kapasitas));
+  });
+  document.getElementById("coreRangeTo")?.addEventListener("change", event => {
+    const slot = (parseInt(event.target.value, 10) || portAkhir) - portAwal + 1;
+    coreRangeSampai = Math.min(Math.max(slot, 1), Number(otb.kapasitas));
+  });
+  document.getElementById("coreRangeStatus")?.addEventListener("change", event => {
+    coreRangeStatus = event.target.value;
+  });
+  document.getElementById("coreRangeApply")?.addEventListener("click", terapkanRentangCore);
+  requestAnimationFrame(() => {
+    rackStage.querySelector(".core-rack-box")?.classList.add("open");
+    const slotAktif = [...rackStage.querySelectorAll("[data-core-otb]")].find(button => button.dataset.coreOtb === selectedCoreOtbId);
+    slotAktif?.classList.add("active");
+  });
+}
+
+async function simpanStatusPortCore(ports, status) {
+  if (!coreBisaEdit()) { tampilkanToast("Akses ubah status port tidak tersedia untuk role ini"); return; }
+  const otb = coreOtbsSite().find(item => item.id === selectedCoreOtbId);
+  if (!otb) return;
+  const now = new Date().toISOString();
+  const rows = ports.map(port => ({otb_id:otb.id, port_number:Number(port), status, updated_at:now}));
+  try {
+    const { error } = await supabaseClient.from(CORE_PORT_TABLE).upsert(rows, {onConflict:"otb_id,port_number"});
+    if (error) throw error;
+    rows.forEach(row => corePorts.set(`${row.otb_id}|${row.port_number}`, row.status));
+    renderCoreOtb();
+  } catch (error) {
+    tampilkanToast(`Gagal menyimpan status port: ${error.message}`);
+  }
+}
+
+function pilihPortCore(port) {
+  coreRangeOtbId = selectedCoreOtbId;
+  coreRangeDari = port;
+  coreRangeSampai = port;
+  coreRangeStatus = coreStatusPort(selectedCoreOtbId, port);
+  renderCoreOtb();
+}
+
+async function terapkanRentangCore() {
+  const otb = coreOtbsSite().find(item => item.id === selectedCoreOtbId);
+  if (!otb) return;
+  const portAwal = coreNomorAwal(otb);
+  const portAkhir = coreNomorAkhir(otb);
+  const dariTampil = parseInt(document.getElementById("coreRangeFrom")?.value, 10);
+  const sampaiTampil = parseInt(document.getElementById("coreRangeTo")?.value, 10);
+  const status = document.getElementById("coreRangeStatus")?.value || coreRangeStatus || "EMPTY";
+  if (!Number.isInteger(dariTampil) || !Number.isInteger(sampaiTampil) || dariTampil < portAwal || sampaiTampil > portAkhir || dariTampil > sampaiTampil) {
+    tampilkanToast("Rentang port tidak valid", "warning");
+    return;
+  }
+  const dari = dariTampil - portAwal + 1;
+  const sampai = sampaiTampil - portAwal + 1;
+  coreRangeOtbId = otb.id;
+  coreRangeDari = dari;
+  coreRangeSampai = sampai;
+  coreRangeStatus = status;
+  const ports = [];
+  for (let slot = dari; slot <= sampai; slot += 1) ports.push(slot);
+  await simpanStatusPortCore(ports, status);
+}
+
+function bukaModalCoreRack() {
+  if (!coreBisaEdit()) { tampilkanToast("Akses tambah rack tidak tersedia untuk role ini"); return; }
+  coreEditModeRack = false;
+  coreEditRackId = null;
+  document.getElementById("coreRackModalTitle").textContent = "Tambah Rack ODF";
+  document.getElementById("coreRackSubmit").textContent = "Simpan";
+  document.getElementById("coreRackForm").reset();
+  isiCoreRackNamaInputs("");
+  document.getElementById("modalCoreRack").style.display = "flex";
+}
+
+function bukaEditCoreRack() {
+  if (!coreBisaEdit()) { tampilkanToast("Akses edit rack tidak tersedia untuk role ini"); return; }
+  const rack = coreRacksSite().find(item => item.id === selectedCoreRackId);
+  if (!rack) { tampilkanToast("Pilih rack yang akan diedit"); return; }
+  coreEditModeRack = true;
+  coreEditRackId = rack.id;
+  document.getElementById("coreRackModalTitle").textContent = "Edit Rack ODF";
+  document.getElementById("coreRackSubmit").textContent = "Update";
+  document.getElementById("coreRackForm").reset();
+  document.getElementById("cRackKode").value = rack.kode || "";
+  isiCoreRackNamaInputs(rack.nama);
+  document.getElementById("cRackPosisi").value = rack.posisi || "";
+  document.getElementById("modalCoreRack").style.display = "flex";
+}
+
+function tutupModalCoreRack() {
+  coreEditModeRack = false;
+  coreEditRackId = null;
+  document.getElementById("modalCoreRack").style.display = "none";
+}
+
+function bukaModalCoreOtb() {
+  if (!coreBisaEdit()) { tampilkanToast("Akses tambah OTB tidak tersedia untuk role ini"); return; }
+  if (!selectedCoreRackId) { tampilkanToast("Pilih rack terlebih dahulu"); return; }
+  coreEditModeOtb = false;
+  coreEditOtbId = null;
+  document.getElementById("coreOtbModalTitle").textContent = "Tambah OTB";
+  document.getElementById("coreOtbSubmit").textContent = "Simpan";
+  const select = document.getElementById("cOtbRack");
+  select.innerHTML = coreRacksSite().map(rack => `<option value="${escapeHtml(rack.id)}">${escapeHtml(rack.kode || rack.nama || rack.id)}</option>`).join("");
+  document.getElementById("coreOtbForm").reset();
+  select.value = selectedCoreRackId;
+  document.getElementById("cOtbPortAwal").value = 1;
+  document.getElementById("modalCoreOtb").style.display = "flex";
+}
+
+function bukaEditCoreOtb() {
+  if (!coreBisaEdit()) { tampilkanToast("Akses edit OTB tidak tersedia untuk role ini"); return; }
+  const otb = coreOtbsSite().find(item => item.id === selectedCoreOtbId);
+  if (!otb) { tampilkanToast("Pilih OTB yang akan diedit"); return; }
+  coreEditModeOtb = true;
+  coreEditOtbId = otb.id;
+  document.getElementById("coreOtbModalTitle").textContent = "Edit OTB";
+  document.getElementById("coreOtbSubmit").textContent = "Update";
+  const select = document.getElementById("cOtbRack");
+  select.innerHTML = coreRacksSite().map(rack => `<option value="${escapeHtml(rack.id)}">${escapeHtml(rack.kode || rack.nama || rack.id)}</option>`).join("");
+  document.getElementById("coreOtbForm").reset();
+  select.value = otb.rack_id;
+  document.getElementById("cOtbNama").value = otb.nama || "";
+  document.getElementById("cOtbLabel").value = otb.label_kabel || "";
+  document.getElementById("cOtbPortAwal").value = coreNomorAwal(otb);
+  document.getElementById("cOtbKapasitas").value = Number(otb.kapasitas);
+  document.getElementById("cOtbUrutan").value = Number(otb.urutan || 0);
+  document.getElementById("modalCoreOtb").style.display = "flex";
+}
+
+function tutupModalCoreOtb() {
+  coreEditModeOtb = false;
+  coreEditOtbId = null;
+  document.getElementById("modalCoreOtb").style.display = "none";
+}
+
+async function simpanCoreRackForm(e) {
+  e.preventDefault();
+  if (!coreBisaEdit()) return;
+  const row = {
+    id: coreEditModeRack ? coreEditRackId : buatIdCore("rack"),
+    site: currentSite,
+    kode: document.getElementById("cRackKode").value.trim(),
+    nama: kumpulkanCoreRackNama(),
+    posisi: document.getElementById("cRackPosisi").value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+  if (!row.nama) { tampilkanToast("Nama rack wajib diisi"); return; }
+  try {
+    if (coreEditModeRack) {
+      const { error } = await supabaseClient.from(CORE_RACK_TABLE)
+        .update({kode:row.kode, nama:row.nama, posisi:row.posisi, updated_at:row.updated_at})
+        .eq("id", row.id);
+      if (error) throw error;
+      const rack = coreRacks.find(item => item.id === row.id);
+      if (rack) Object.assign(rack, row);
+      selectedCoreRackId = row.id;
+      tutupModalCoreRack();
+      renderCoreOtb();
+      tampilkanToast("Rack ODF diperbarui");
+    } else {
+      const { error } = await supabaseClient.from(CORE_RACK_TABLE).insert(row);
+      if (error) throw error;
+      coreRacks.push(row);
+      selectedCoreRackId = row.id;
+      selectedCoreOtbId = null;
+      tutupModalCoreRack();
+      renderCoreOtb();
+      tampilkanToast("Rack ODF berhasil ditambahkan");
+    }
+  } catch (error) {
+    tampilkanToast(`Gagal menyimpan rack: ${error.message}`);
+  }
+}
+
+async function simpanCoreOtbForm(e) {
+  e.preventDefault();
+  if (!coreBisaEdit()) return;
+  const rackId = document.getElementById("cOtbRack").value;
+  const kapasitas = parseInt(document.getElementById("cOtbKapasitas").value, 10);
+  const portAwalForm = parseInt(document.getElementById("cOtbPortAwal").value, 10);
+  const row = {
+    id: coreEditModeOtb ? coreEditOtbId : buatIdCore("otb"),
+    site: currentSite,
+    rack_id: rackId,
+    nama: document.getElementById("cOtbNama").value.trim(),
+    label_kabel: document.getElementById("cOtbLabel").value.trim() || null,
+    kapasitas,
+    port_start: portAwalForm,
+    urutan: parseInt(document.getElementById("cOtbUrutan").value, 10) || 0,
+    updated_at: new Date().toISOString()
+  };
+  if (!rackId || !row.nama || !Number.isInteger(kapasitas) || kapasitas < 1 || kapasitas > 432) {
+    tampilkanToast("Periksa nama OTB dan kapasitas port", "warning");
+    return;
+  }
+  if (!corePortStartReady) {
+    tampilkanToast("Jalankan migrasi core-otb.sql di Supabase untuk mengaktifkan nomor awal port", "warning");
+    return;
+  }
+  if (!Number.isInteger(portAwalForm) || portAwalForm < 1 || portAwalForm > 432 || portAwalForm + kapasitas - 1 > 432) {
+    tampilkanToast("Periksa nomor awal dan kapasitas port", "warning");
+    return;
+  }
+  const racksSite = coreRacksSite();
+  if (!racksSite.some(rack => rack.id === rackId)) {
+    tampilkanToast("Rack tidak ditemukan. Pilih rack lain.");
+    return;
+  }
+  const otbLama = coreOtbsSite().find(otb => otb.id === row.id);
+  const bentrok = coreRentangBentrok(row);
+  if (bentrok) {
+    tampilkanToast(`Rentang ${coreRentangLabel(row)} bertumpang tindih dengan OTB ${bentrok.nama}`, "warning");
+    return;
+  }
+  if ((!coreEditModeOtb || (otbLama && otbLama.rack_id !== rackId)) && coreOtbsRack(rackId).length >= CORE_MAX_OTB) {
+    tampilkanToast(`Rack ini sudah mencapai ${CORE_MAX_OTB} OTB`);
+    return;
+  }
+  const now = new Date().toISOString();
+  try {
+    if (coreEditModeOtb) {
+      const otb = coreOtbs.find(item => item.id === row.id);
+      const kapasitasLama = Number(otb?.kapasitas || 0);
+      const { error: otbError } = await supabaseClient.from(CORE_OTB_TABLE)
+        .update({rack_id:rackId, nama:row.nama, label_kabel:row.label_kabel, kapasitas, port_start:row.port_start, urutan:row.urutan, updated_at:row.updated_at})
+        .eq("id", row.id);
+      if (otbError) throw otbError;
+      if (kapasitas > kapasitasLama) {
+        const portRows = Array.from({length:kapasitas - kapasitasLama}, (_, index) => ({
+          otb_id: row.id,
+          port_number: kapasitasLama + index + 1,
+          status: "EMPTY",
+          updated_at: now
+        }));
+        const { error: portError } = await supabaseClient.from(CORE_PORT_TABLE).upsert(portRows, {onConflict:"otb_id,port_number", ignoreDuplicates:true});
+        if (portError) throw portError;
+        portRows.forEach(port => corePorts.set(`${port.otb_id}|${port.port_number}`, port.status));
+      } else if (kapasitas < kapasitasLama) {
+        const { error: portError } = await supabaseClient.from(CORE_PORT_TABLE)
+          .delete()
+          .eq("otb_id", row.id)
+          .gt("port_number", kapasitas);
+        if (portError) throw portError;
+        for (const key of [...corePorts.keys()]) {
+          if (key.startsWith(`${row.id}|`) && Number(key.split("|")[1]) > kapasitas) corePorts.delete(key);
+        }
+      }
+      if (otb) Object.assign(otb, row);
+      if (coreRangeOtbId === row.id) {
+        coreRangeDari = Math.min(coreRangeDari || 1, kapasitas);
+        coreRangeSampai = Math.min(coreRangeSampai || kapasitas, kapasitas);
+      }
+      selectedCoreRackId = rackId;
+      selectedCoreOtbId = row.id;
+      tutupModalCoreOtb();
+      renderCoreOtb();
+      tampilkanToast("OTB diperbarui");
+    } else {
+      const portRows = Array.from({length:kapasitas}, (_, index) => ({
+        otb_id: row.id,
+        port_number: index + 1,
+        status: "EMPTY",
+        updated_at: now
+      }));
+      const { error: otbError } = await supabaseClient.from(CORE_OTB_TABLE).insert(row);
+      if (otbError) throw otbError;
+      const { error: portError } = await supabaseClient.from(CORE_PORT_TABLE).insert(portRows);
+      if (portError) {
+        await supabaseClient.from(CORE_OTB_TABLE).delete().eq("id", row.id);
+        throw portError;
+      }
+      coreOtbs.push(row);
+      portRows.forEach(port => corePorts.set(`${port.otb_id}|${port.port_number}`, port.status));
+      selectedCoreRackId = rackId;
+      selectedCoreOtbId = row.id;
+      tutupModalCoreOtb();
+      renderCoreOtb();
+      tampilkanToast("OTB berhasil ditambahkan");
+    }
+  } catch (error) {
+    console.error("Gagal menyimpan OTB", error);
+    tampilkanToast(`Gagal menyimpan OTB: ${corePesanError(error)}`);
+    try {
+      await muatDataCoreOtb();
+      renderCoreOtb();
+    } catch (reloadError) {
+      console.error("Gagal memuat ulang OTB", reloadError);
+    }
+  }
+}
+
+async function hapusCoreRackTerpilih() {
+  if (!coreBisaHapus()) { tampilkanToast("Hanya admin yang dapat menghapus rack"); return; }
+  const rack = coreRacksSite().find(item => item.id === selectedCoreRackId);
+  if (!rack) return;
+  if (!await tampilkanDialogKonfirmasi(`Hapus rack ${rack.kode || rack.nama} beserta seluruh OTB dan portnya?`, {judul:"Hapus rack ODF", tipe:"danger", teksOk:"Hapus rack"})) return;
+  const otbIds = coreOtbs.filter(otb => otb.rack_id === rack.id).map(otb => otb.id);
+  try {
+    if (otbIds.length) {
+      const { error } = await supabaseClient.from(CORE_PORT_TABLE).delete().in("otb_id", otbIds);
+      if (error) throw error;
+      const { error: otbError } = await supabaseClient.from(CORE_OTB_TABLE).delete().in("id", otbIds);
+      if (otbError) throw otbError;
+    }
+    const { error: rackError } = await supabaseClient.from(CORE_RACK_TABLE).delete().eq("id", rack.id);
+    if (rackError) throw rackError;
+    coreOtbs = coreOtbs.filter(otb => otb.rack_id !== rack.id);
+    coreRacks = coreRacks.filter(item => item.id !== rack.id);
+    selectedCoreRackId = coreRacksSite()[0]?.id || null;
+    selectedCoreOtbId = null;
+    renderCoreOtb();
+    tampilkanToast("Rack berhasil dihapus");
+  } catch (error) {
+    tampilkanToast(`Gagal menghapus rack: ${error.message}`);
+  }
+}
+
+async function hapusCoreOtbTerpilih() {
+  if (!coreBisaHapus()) { tampilkanToast("Hanya admin yang dapat menghapus OTB"); return; }
+  const otb = coreOtbsSite().find(item => item.id === selectedCoreOtbId);
+  if (!otb) return;
+  if (!await tampilkanDialogKonfirmasi(`Hapus OTB ${otb.nama} beserta port-portnya?`, {judul:"Hapus OTB", tipe:"danger", teksOk:"Hapus OTB"})) return;
+  try {
+    const { error } = await supabaseClient.from(CORE_PORT_TABLE).delete().eq("otb_id", otb.id);
+    if (error) throw error;
+    const { error: otbError } = await supabaseClient.from(CORE_OTB_TABLE).delete().eq("id", otb.id);
+    if (otbError) throw otbError;
+    coreOtbs = coreOtbs.filter(item => item.id !== otb.id);
+    selectedCoreOtbId = coreOtbsRack(otb.rack_id)[0]?.id || null;
+    renderCoreOtb();
+    tampilkanToast("OTB berhasil dihapus");
+  } catch (error) {
+    tampilkanToast(`Gagal menghapus OTB: ${error.message}`);
+  }
+}
+
+async function simpanStatusNode(site, id, status) {
+  const { error } = await supabaseClient.from(NODE_STATUS_TABLE).upsert(
+    [{site, node_id: String(id), status: String(status || "AKTIF").toUpperCase(), updated_at: new Date().toISOString()}],
+    {onConflict: "site,node_id"}
+  );
+  if (error) throw error;
+}
+
+async function simpanNodeHub(node) {
+  const record = {...node, status:String(node.status || "AKTIF").toUpperCase()};
+  const {error} = await supabaseClient.from(HUB_NODE_RECORDS_TABLE).upsert({
+    site:currentSite,
+    node_id:String(record.id),
+    data:record,
+    is_deleted:false,
+    updated_at:new Date().toISOString(),
+    updated_by:currentUser?.id || null
+  }, {onConflict:"site,node_id"});
+  if (error) throw error;
+}
+
+async function hapusNodeHub(id) {
+  const {error} = await supabaseClient.from(HUB_NODE_RECORDS_TABLE).upsert({
+    site:currentSite,
+    node_id:String(id),
+    data:null,
+    is_deleted:true,
+    updated_at:new Date().toISOString(),
+    updated_by:currentUser?.id || null
+  }, {onConflict:"site,node_id"});
+  if (error) throw error;
+}
+
+function setStatusForm(value) {
+  document.querySelectorAll('input[name="fStatus"]').forEach(input => {
+    input.checked = input.value === String(value || "AKTIF").toUpperCase();
+  });
+}
+
+document.querySelectorAll('input[name="fStatus"]').forEach(input => {
+  input.addEventListener("change", () => {
+    if (input.checked) setStatusForm(input.value);
+    else if (![...document.querySelectorAll('input[name="fStatus"]')].some(item => item.checked)) setStatusForm("AKTIF");
+  });
+});
+
+let currentFiltered = []; // Simpan hasil filter terbaru
+const ROWS_PER_PAGE = 50;
+let pageNode = 1;
+let pageRak = 1;
+
+function deteksiTipeToast(teks) {
+  if (/gagal|error|ditolak/i.test(teks)) return "error";
+  if (/wajib|pilih|periksa|migrasi|rentang|mencapai|bertumpang|tidak tersedia/i.test(teks)) return "warning";
+  if (/berhasil|tersimpan|diperbarui|disalin|dihapus/i.test(teks)) return "success";
+  return "info";
+}
+
+function tampilkanToast(pesan, tipe = "auto") {
+  const teks = String(pesan ?? "");
+  const tipeAsli = tipe === "auto" ? deteksiTipeToast(teks) : tipe;
+  const tipeAman = ["info", "success", "warning", "error", "danger"].includes(tipeAsli) ? tipeAsli : "info";
+  const ikon = {info:"i", success:"✓", warning:"!", error:"×", danger:"×"}[tipeAman];
+  let container = document.getElementById("toastContainer");
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "toastContainer";
+    container.setAttribute("aria-live", "polite");
+    document.body.appendChild(container);
+  }
+  const toast = document.createElement("div");
+  toast.className = `toast-item toast-${tipeAman}`;
+  toast.setAttribute("role", "status");
+  const lambang = document.createElement("span");
+  lambang.className = "toast-icon";
+  lambang.textContent = ikon;
+  const isi = document.createElement("span");
+  isi.className = "toast-text";
+  isi.textContent = teks;
+  const tutup = document.createElement("button");
+  tutup.type = "button";
+  tutup.className = "toast-close";
+  tutup.setAttribute("aria-label", "Tutup notifikasi");
+  tutup.textContent = "×";
+  const progres = document.createElement("span");
+  progres.className = "toast-progress";
+  toast.append(lambang, isi, tutup, progres);
+  container.appendChild(toast);
+  const durasi = 3600;
+  let tersisa = durasi;
+  let mulai = 0;
+  let timer = null;
+  const selesai = () => {
+    toast.classList.add("toast-keluar");
+    setTimeout(() => toast.remove(), 220);
+  };
+  const lanjut = () => {
+    mulai = performance.now();
+    progres.style.animationPlayState = "running";
+    timer = setTimeout(selesai, tersisa);
+  };
+  const jeda = () => {
+    clearTimeout(timer);
+    tersisa = Math.max(0, tersisa - (performance.now() - mulai));
+    progres.style.animationPlayState = "paused";
+  };
+  tutup.addEventListener("click", () => {
+    clearTimeout(timer);
+    selesai();
+  });
+  toast.addEventListener("mouseenter", jeda);
+  toast.addEventListener("mouseleave", lanjut);
+  progres.style.animationDuration = `${durasi}ms`;
+  lanjut();
+}
+
+let penentuDialog = null;
+let pengaturDialog = null;
+
+function siapkanDialog() {
+  let overlay = document.getElementById("appDialogOverlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "appDialogOverlay";
+    overlay.className = "app-dialog-overlay";
+    overlay.hidden = true;
+    overlay.innerHTML = `
+      <section class="app-dialog" role="alertdialog" aria-modal="true" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
+        <div class="app-dialog-icon" id="appDialogIcon" aria-hidden="true"></div>
+        <h2 class="app-dialog-title" id="appDialogTitle"></h2>
+        <p class="app-dialog-message" id="appDialogMessage"></p>
+        <div class="app-dialog-actions">
+          <button type="button" class="app-dialog-btn app-dialog-cancel" id="appDialogCancel">Batal</button>
+          <button type="button" class="app-dialog-btn app-dialog-ok" id="appDialogOk">OK</button>
+        </div>
+      </section>`;
+    document.body.appendChild(overlay);
+  }
+  return overlay;
+}
+
+function tampilkanDialog(pesan, opsi = {}) {
+  const overlay = siapkanDialog();
+  const dialog = overlay.querySelector(".app-dialog");
+  const ikon = overlay.querySelector("#appDialogIcon");
+  const judul = overlay.querySelector("#appDialogTitle");
+  const isi = overlay.querySelector("#appDialogMessage");
+  const tombolBatal = overlay.querySelector("#appDialogCancel");
+  const tombolOk = overlay.querySelector("#appDialogOk");
+  const tipeAsli = opsi.tipe || "info";
+  const tipeAman = ["info", "success", "warning", "danger"].includes(tipeAsli) ? tipeAsli : "info";
+  const bisaBatal = opsi.bisaBatal !== false;
+  const konfirmasi = Boolean(opsi.konfirmasi);
+  dialog.dataset.tipe = tipeAman;
+  ikon.textContent = {info:"i", success:"✓", warning:"!", danger:"⌫"}[tipeAman];
+  judul.textContent = opsi.judul || (konfirmasi ? "Konfirmasi" : "Informasi");
+  isi.textContent = String(pesan ?? "");
+  tombolBatal.hidden = !bisaBatal;
+  tombolBatal.textContent = opsi.teksBatal || "Batal";
+  tombolOk.textContent = opsi.teksOk || (konfirmasi ? "Lanjutkan" : "OK");
+  overlay.hidden = false;
+  if (penentuDialog) penentuDialog(false);
+  return new Promise(resolve => {
+    penentuDialog = resolve;
+    const selesaikan = nilai => {
+      if (penentuDialog !== resolve) return;
+      penentuDialog = null;
+      if (pengaturDialog) {
+        document.removeEventListener("keydown", pengaturDialog);
+        pengaturDialog = null;
+      }
+      overlay.hidden = true;
+      resolve(nilai);
+    };
+    tombolBatal.onclick = () => selesaikan(false);
+    tombolOk.onclick = () => selesaikan(true);
+    overlay.onclick = event => {
+      if (bisaBatal && event.target === overlay) selesaikan(false);
+    };
+    pengaturDialog = event => {
+      if (event.key === "Escape" && bisaBatal) selesaikan(false);
+      if (event.key === "Enter") selesaikan(true);
+    };
+    document.addEventListener("keydown", pengaturDialog);
+    requestAnimationFrame(() => tombolOk.focus());
+  });
+}
+
+function tampilkanDialogKonfirmasi(pesan, opsi = {}) {
+  return tampilkanDialog(pesan, {...opsi, konfirmasi:true, bisaBatal:opsi.bisaBatal !== false});
+}
+
+if (!document.querySelector("style[data-toast]")) {
+  const style = document.createElement("style");
+  style.setAttribute("data-toast", "true");
+  style.textContent = `
+    #toastContainer {
+      position: fixed;
+      top: max(20px, env(safe-area-inset-top));
+      right: max(20px, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      width: min(420px, calc(100vw - 32px));
+      z-index: 12000;
+      pointer-events: none;
+    }
+    .toast-item {
+      --toast-accent:#3b82f6;
+      position:relative;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      width:fit-content;
+      min-width:240px;
+      max-width:100%;
+      padding:12px 40px 14px 14px;
+      overflow:hidden;
+      background:#172033;
+      color:#f8fafc;
+      border:1px solid rgba(255,255,255,.1);
+      border-left:4px solid var(--toast-accent);
+      border-radius:12px;
+      font-size:.88rem;
+      line-height:1.4;
+      box-shadow:0 14px 36px rgba(15,23,42,.3);
+      pointer-events:auto;
+      animation:toastIn .28s cubic-bezier(.2,.8,.2,1);
+    }
+    .toast-success { --toast-accent:#22c55e; }
+    .toast-warning { --toast-accent:#f59e0b; }
+    .toast-error,.toast-danger { --toast-accent:#f43f5e; }
+    .toast-icon { display:grid; place-items:center; flex:0 0 26px; width:26px; height:26px; border-radius:8px; background:rgba(255,255,255,.08); color:var(--toast-accent); font-weight:800; }
+    .toast-text { flex:1; }
+    .toast-close { position:absolute; top:6px; right:8px; padding:2px 6px; border:0; border-radius:6px; background:transparent; color:rgba(248,250,252,.6); font-size:1.1rem; line-height:1; cursor:pointer; }
+    .toast-close:hover { color:#fff; background:rgba(255,255,255,.1); }
+    .toast-progress { position:absolute; left:0; bottom:0; width:100%; height:3px; background:var(--toast-accent); transform-origin:left; animation:toastProgress linear forwards; }
+    .toast-keluar { animation:toastOut .22s ease-in forwards; }
+    @keyframes toastIn { from { transform:translateY(-16px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+    @keyframes toastOut { to { transform:translateX(18px); opacity:0; } }
+    @keyframes toastProgress { from { transform:scaleX(1); } to { transform:scaleX(0); } }
+    @media (max-width:640px) { #toastContainer { top:max(12px,env(safe-area-inset-top)); right:16px; width:calc(100vw - 32px); } .toast-item { min-width:0; } }
+  `;
+  document.head.appendChild(style);
+}
+
+function switchTab(tab) {
+  if ((rungkutEditMode || sidoarjoEditMode || gresikEditMode) && tab !== "node" && tab !== "core") return;
+  currentTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("viewNode").classList.toggle("active", tab === "node");
+  document.getElementById("viewRak").classList.toggle("active", tab === "rak");
+  document.getElementById("viewCore").classList.toggle("active", tab === "core");
+  if (tab === "rak") renderRak();
+  if (tab === "core") renderCoreOtb();
+}
+
+function rakDataUntukSite(site) {
+  if (site === "SITE ALPHA") return racksKusuma.filter(rack => rack.site === site);
+  if (site === "SITE BRAVO") return racksKusuma.filter(rack => rack.site === site);
+  return racksKusuma.filter(rack => rack.site === site);
+}
+
+function pilihSite(site) {
+  currentSite = site;
+  pakisEditMode = site === "SITE BRAVO";
+  rungkutEditMode = site === "SITE CHARLIE";
+  sidoarjoEditMode = site === "SITE DELTA";
+  gresikEditMode = site === "SITE ECHO";
+  filterStatus.hidden = false;
+  filterStatus.value = "";
+  document.querySelectorAll(".site-button").forEach(button => {
+    const active = button.dataset.site === site;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  const isSupported = SITES.includes(site);
+  document.getElementById("dashboardContent").hidden = !isSupported;
+  const placeholder = document.getElementById("sitePlaceholder");
+  placeholder.hidden = isSupported;
+  if (!isSupported) {
+    document.getElementById("sitePlaceholderTitle").textContent = site;
+    document.getElementById("sitePlaceholderMessage").textContent = "Data site demo ini belum tersedia.";
+    document.getElementById("sitePlaceholderDetail").textContent = "Dataset Supabase untuk site ini sedang disiapkan.";
+    return;
+  }
+
+  nodes = (nodesBySite[site] || []).map(node => ({...node}));
+  racks = rakDataUntukSite(site).map(rack => ({...rack}));
+  rakFilterCmts.hidden = !["SITE ALPHA", "SITE BRAVO"].includes(site);
+  rakSearch.placeholder = site === "SITE BRAVO" ? "Cari kode node atau nama node..." : "Cari kode node atau nama rak...";
+  isiFilterCmts();
+  rakFilterCmts.value = "";
+  document.getElementById("sitePlaceholder").hidden = true;
+  document.getElementById("btnTambah").hidden = !["admin", "editor"].includes(currentRole);
+  document.getElementById("btnTambah").textContent = "＋ Tambah Node";
+  document.getElementById("btnOutage").hidden = true;
+  document.getElementById("btnPulihkan").hidden = true;
+  document.querySelector('[data-tab="rak"]').hidden = false;
+  document.getElementById("tabCore").hidden = false;
+  document.getElementById("viewNode").classList.add("active");
+  document.getElementById("viewRak").classList.remove("active");
+  document.getElementById("viewCore").classList.remove("active");
+  document.querySelectorAll(".tab-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.tab === "node");
+  });
+  currentTab = "node";
+  document.getElementById("filter").innerHTML = '<option value="">Semua Jenis</option><option value="HFC">HFC</option><option value="FTTH">FTTH</option><option value="CORPORATE">CORPORATE</option><option value="kosong">Belum Diisi</option>';
+  search.value = "";
+  filter.value = "";
+  pageNode = 1;
+  render();
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"}[char]));
+}
+
+function formatOptionalNumber(value, decimals, suffix = "") {
+  if (value === null || value === undefined || value === "") return "—";
+  const number = Number(value);
+  if (!Number.isFinite(number)) return escapeHtml(value);
+  return `${number.toFixed(decimals)}${suffix}`;
+}
+
+function renderNodeRow(n, bolehEdit, bolehHapus) {
+  const badge = n.jenis
+    ? `<span class="badge badge-${escapeHtml(String(n.jenis).toLowerCase())}">${escapeHtml(n.jenis)}</span>`
+    : '<span class="badge badge-none">—</span>';
+  const status = String(n.status || "AKTIF").toUpperCase();
+  return `<tr>
+    <td><strong>${escapeHtml(n.kode || "—")}</strong></td>
+    <td>${escapeHtml(n.nama || "—")}</td>
+    <td>${escapeHtml(n.otb || "—")}</td>
+    <td>${n.coreTx !== null && n.coreTx !== undefined ? escapeHtml(n.coreTx) : "—"}</td>
+    <td>${n.coreRx !== null && n.coreRx !== undefined ? escapeHtml(n.coreRx) : "—"}</td>
+    <td>${escapeHtml(formatJarak(n.jarak))}${typeof n.jarak === "number" ? " km" : ""}</td>
+    <td>${escapeHtml(n.gpon || "—")}</td>
+    <td>${badge}</td>
+    <td><span class="badge badge-${escapeHtml(status.toLowerCase())} status-badge">${escapeHtml(status)}</span></td>
+    <td style="font-size:0.85rem;color:#666">${escapeHtml(n.ket || "—")}</td>
+    <td class="actions">
+      ${bolehEdit ? `<button type="button" data-node-action="edit" data-node-id="${escapeHtml(n.id)}">Edit</button>` : ""}
+      ${bolehHapus ? `<button type="button" data-node-action="delete" data-node-id="${escapeHtml(n.id)}">Hapus</button>` : ""}
+    </td>
+  </tr>`;
+}
+
+function renderNodeCard(n, bolehEdit, bolehHapus) {
+  const badge = n.jenis
+    ? `<span class="badge badge-${escapeHtml(String(n.jenis).toLowerCase())}">${escapeHtml(n.jenis)}</span>`
+    : '<span class="badge badge-none">—</span>';
+  const status = String(n.status || "AKTIF").toUpperCase();
+  return `<article class="node-card">
+    <div class="node-card-head">
+      <div style="min-width:0">
+        <div class="node-card-name">${escapeHtml(n.nama || "(tanpa nama)")}</div>
+        <div class="node-card-code">Kode: <strong>${escapeHtml(n.kode || "—")}</strong></div>
+      </div>
+      <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:flex-end">${badge}<span class="badge badge-${escapeHtml(status.toLowerCase())} status-badge">${escapeHtml(status)}</span></div>
+    </div>
+    <div class="node-card-details">
+      <div class="node-card-detail"><span class="node-card-label">Patch Panel / OTB</span><span class="node-card-value">${escapeHtml(n.otb || "—")}</span></div>
+      <div class="node-card-detail"><span class="node-card-label">Port GPON</span><span class="node-card-value">${escapeHtml(n.gpon || "—")}</span></div>
+      <div class="node-card-detail"><span class="node-card-label">Core TX</span><span class="node-card-value">${n.coreTx !== null && n.coreTx !== undefined ? escapeHtml(n.coreTx) : "—"}</span></div>
+      <div class="node-card-detail"><span class="node-card-label">Core RX</span><span class="node-card-value">${n.coreRx !== null && n.coreRx !== undefined ? escapeHtml(n.coreRx) : "—"}</span></div>
+      <div class="node-card-detail"><span class="node-card-label">Jarak Data</span><span class="node-card-value">${escapeHtml(formatJarak(n.jarak))}${typeof n.jarak === "number" ? " km" : ""}</span></div>
+      <div class="node-card-detail"><span class="node-card-label">Status</span><span class="node-card-value">${escapeHtml(status)}</span></div>
+      <div class="node-card-detail"><span class="node-card-label">Keterangan</span><span class="node-card-value">${escapeHtml(n.ket || "—")}</span></div>
+    </div>
+    ${bolehEdit || bolehHapus ? `<div class="node-card-actions">
+      ${bolehEdit ? `<button type="button" data-node-action="edit" data-node-id="${escapeHtml(n.id)}">Edit</button>` : ""}
+      ${bolehHapus ? `<button type="button" data-node-action="delete" data-node-id="${escapeHtml(n.id)}">Hapus</button>` : ""}
+    </div>` : ""}
+  </article>`;
+}
+
+function renderPakisRakRow(r) {
+  return `<tr>
+    <td><strong>${escapeHtml(r.kode || "—")}</strong></td>
+    <td>${escapeHtml(r.nama || "—")}</td>
+    <td>${escapeHtml(r.cmts || "—")}</td>
+    <td>${escapeHtml(r.rackDs || "—")}</td>
+    <td>${escapeHtml(r.downstream || "—")}</td>
+    <td>${escapeHtml(r.rackUs || "—")}</td>
+    <td>${escapeHtml(r.upstream || "—")}</td>
+    <td>${escapeHtml(r.labelKabelDs || "—")}</td>
+    <td>${escapeHtml(r.labelKabelUs || "—")}</td>
+    <td>${escapeHtml(r.patchPanel || "—")}</td>
+    <td>${r.coreTx !== null && r.coreTx !== undefined ? escapeHtml(r.coreTx) : "—"}</td>
+    <td>${r.coreRx !== null && r.coreRx !== undefined ? escapeHtml(r.coreRx) : "—"}</td>
+    <td>${escapeHtml(r.jarakAsli || "—")}</td>
+    <td>${escapeHtml(r.infoTambahan || "—")}</td>
+    <td>${escapeHtml(r.catatan || "—")}</td>
+  </tr>`;
+}
+
+function renderRakRow(r, bolehEdit) {
+  return `<tr>
+    <td><strong>${escapeHtml(r.kode || "—")}</strong></td>
+    <td>${escapeHtml(r.nama || "—")}</td>
+    <td>${escapeHtml(r.cmts || "—")}</td>
+    <td>${escapeHtml(r.downstream || "—")}</td>
+    <td>${escapeHtml(r.upstream || "—")}</td>
+    <td>${escapeHtml(r.rackTx || "—")}</td>
+    <td>${escapeHtml(r.posisiRak || "—")}</td>
+    <td>${escapeHtml(r.labelKabelDs || "—")}</td>
+    <td>${escapeHtml(r.labelKabelUs || "—")}</td>
+    <td>${escapeHtml(r.patchPanel || "—")}</td>
+    <td>${r.coreTx !== null && r.coreTx !== undefined ? escapeHtml(r.coreTx) : "—"}</td>
+    <td>${r.coreRx !== null && r.coreRx !== undefined ? escapeHtml(r.coreRx) : "—"}</td>
+    <td>${formatOptionalNumber(r.jarakOtdr, 4, " km")}</td>
+    <td>${formatOptionalNumber(r.jarakUpdate, 4, " km")}</td>
+    <td>${formatOptionalNumber(r.cumul, 3)}</td>
+    <td class="actions">${bolehEdit ? `<button type="button" data-rak-action="edit" data-rak-id="${escapeHtml(r.id)}">Edit</button>` : ""}</td>
+  </tr>`;
+}
+
+function formatJarak(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  const raw = String(value).trim();
+  const match = raw.match(/^(-?\d+(?:[.,]\d+)?)(.*)$/);
+  if (!match) return raw;
+  const numeric = Number(match[1].replace(",", "."));
+  if (!Number.isFinite(numeric)) return raw;
+  const rounded = numeric.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+  return `${rounded}${match[2]}`;
+}
+
+// ============================================================
+// RENDER NODE TABLE
+// ============================================================
+function render() {
+  const q = search.value.toLowerCase();
+  const j = filter.value;
+  const statusFilter = filterStatus.value;
+  const viewNodes = pakisEditMode ? nodes.filter(node => !node._deleted) : nodes;
+
+  let filtered = viewNodes;
+
+  if (q) {
+    filtered = filtered.filter(n =>
+      (n.kode || "").toLowerCase().includes(q) ||
+      (n.nama || "").toLowerCase().includes(q) ||
+      (n.otb || "").toLowerCase().includes(q)
+    );
+  }
+
+  if (j) {
+    if (j === "kosong") {
+      filtered = filtered.filter(n => !n.jenis);
+    } else {
+      filtered = filtered.filter(n => n.jenis === j);
+    }
+  }
+  if (statusFilter) {
+    filtered = filtered.filter(n => String(n.status || "AKTIF").toUpperCase() === statusFilter);
+  }
+
+  currentFiltered = filtered; // Simpan untuk Outage Mass
+  const pages = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE));
+  pageNode = Math.min(pageNode, pages);
+  const start = (pageNode - 1) * ROWS_PER_PAGE;
+  const pageRows = filtered.slice(start, start + ROWS_PER_PAGE);
+
+  // Stats
+  const hfc = viewNodes.filter(n => n.jenis === "HFC").length;
+  const ftth = viewNodes.filter(n => n.jenis === "FTTH").length;
+  const corp = viewNodes.filter(n => n.jenis === "CORPORATE").length;
+  const kosong = viewNodes.length - hfc - ftth - corp;
+  const dismantle = viewNodes.filter(n => String(n.status || "").toUpperCase() === "DISMANTLE").length;
+
+  statsDiv.innerHTML = `
+    <div class="stat-card"><div class="label">Total Node</div><div class="value">${viewNodes.length}</div></div>
+    <div class="stat-card"><div class="label">Node HFC</div><div class="value" style="color:#d97706">${hfc}</div></div>
+    <div class="stat-card"><div class="label">Node FTTH</div><div class="value" style="color:#2563eb">${ftth}</div></div>
+    <div class="stat-card"><div class="label">Node CORPORATE</div><div class="value" style="color:#16a34a">${corp}</div></div>
+    <div class="stat-card"><div class="label">Jenis Belum Diisi</div><div class="value" style="color:#666">${kosong}</div></div>
+    <div class="stat-card"><div class="label">Node Dismantle</div><div class="value" style="color:#dc2626">${dismantle}</div></div>
+  `;
+
+  // Table
+  if (filtered.length === 0) {
+    tbody.innerHTML = "";
+    nodeCards.innerHTML = "";
+    empty.style.display = "block";
+  } else {
+    empty.style.display = "none";
+    const bolehEdit = currentRole !== "viewer" && ["admin", "editor"].includes(currentRole);
+    const bolehHapus = currentRole === "admin";
+    tbody.innerHTML = pageRows.map(n => renderNodeRow(n, bolehEdit, bolehHapus)).join("");
+    nodeCards.innerHTML = pageRows.map(n => renderNodeCard(n, bolehEdit, bolehHapus)).join("");
+  }
+  renderPagination("paginationNode", filtered.length, pageNode, "node");
+}
+
+function tanganiAksiNode(event) {
+  const button = event.target.closest("[data-node-action]");
+  if (!button) return;
+  const id = button.dataset.nodeId;
+  if (button.dataset.nodeAction === "edit") editNode(id);
+  else if (button.dataset.nodeAction === "delete") deleteNode(id);
+}
+
+tbody.addEventListener("click", tanganiAksiNode);
+nodeCards.addEventListener("click", tanganiAksiNode);
+
+search.addEventListener("input", () => { pageNode = 1; render(); });
+filter.addEventListener("change", () => { pageNode = 1; render(); });
+filterStatus.addEventListener("change", () => { pageNode = 1; render(); });
+
+function renderPagination(elementId, total, page, type) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  const pageCount = Math.max(1, Math.ceil(total / ROWS_PER_PAGE));
+  const first = total ? (page - 1) * ROWS_PER_PAGE + 1 : 0;
+  const last = Math.min(page * ROWS_PER_PAGE, total);
+  el.innerHTML = `
+    <span class="pagination-info">Menampilkan ${first}–${last} dari ${total} baris · Halaman ${page} dari ${pageCount}</span>
+    <div class="pagination-actions">
+      <button type="button" ${page <= 1 ? "disabled" : ""} onclick="ubahHalaman('${type}', -1)">‹ Sebelumnya</button>
+      <button type="button" ${page >= pageCount ? "disabled" : ""} onclick="ubahHalaman('${type}', 1)">Berikutnya ›</button>
+    </div>`;
+}
+
+function ubahHalaman(type, delta) {
+  if (type === "node") pageNode += delta;
+  else if (type === "rak") pageRak += delta;
+  if (type === "node") render();
+  else if (type === "rak") renderRak();
+}
+
+// ============================================================
+// RENDER RAK TABLE
+// ============================================================
+function renderRak() {
+  const isPakis = currentSite === "SITE BRAVO";
+  const headers = isPakis
+    ? ["Kode Node", "Nama Node", "CMTS", "Rack DS", "Downstream", "Rack US", "Upstream", "Label DS", "Label US", "Patchpanel", "Core TX", "Core RX", "Jarak Asli", "Info Tambahan", "Catatan"]
+    : ["Kode", "Nama", "CMTS", "Downstream", "Upstream", "Rack TX", "Posisi Rak", "Label DS", "Label US", "Patch Panel", "Core TX", "Core RX", "Jarak OTDR", "Jarak Update", "Cumul", "Aksi"];
+  rakHead.innerHTML = `<tr>${headers.map((header, index) => `<th${!isPakis && index === headers.length - 1 ? ' style="min-width:80px"' : ""}>${escapeHtml(header)}</th>`).join("")}</tr>`;
+  const q = rakSearch.value.toLowerCase();
+  const cmts = rakFilterCmts.value;
+
+  let filtered = racks;
+
+  if (q) {
+    filtered = filtered.filter(r => {
+      const fields = isPakis
+        ? [r.kode, r.nama, r.cmts, r.rackDs, r.downstream, r.rackUs, r.upstream, r.labelKabelDs, r.labelKabelUs, r.patchPanel, r.jarakAsli, r.infoTambahan, r.catatan]
+        : [r.kode, r.nama];
+      return fields.some(value => String(value ?? "").toLowerCase().includes(q));
+    });
+  }
+
+  if (cmts) {
+    filtered = filtered.filter(r => r.cmts === cmts);
+  }
+
+  const pages = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE));
+  pageRak = Math.min(pageRak, pages);
+  const start = (pageRak - 1) * ROWS_PER_PAGE;
+  const pageRows = filtered.slice(start, start + ROWS_PER_PAGE);
+
+  // Stats
+  if (isPakis) {
+    const punyaRackDs = racks.filter(r => r.rackDs).length;
+    const punyaRackUs = racks.filter(r => r.rackUs).length;
+    const punyaPatchPanel = racks.filter(r => r.patchPanel).length;
+    const jumlahCmts = new Set(racks.map(r => r.cmts).filter(Boolean)).size;
+    const punyaCore = racks.filter(r => r.coreTx !== null && r.coreTx !== undefined && r.coreRx !== null && r.coreRx !== undefined).length;
+    statsDivRak.innerHTML = `
+      <div class="stat-card"><div class="label">Total Data Rak</div><div class="value">${racks.length}</div></div>
+      <div class="stat-card"><div class="label">CMTS Terdata</div><div class="value" style="color:#315ee8">${jumlahCmts}</div></div>
+      <div class="stat-card"><div class="label">Rack DS Terdata</div><div class="value" style="color:#2563eb">${punyaRackDs}</div></div>
+      <div class="stat-card"><div class="label">Rack US Terdata</div><div class="value" style="color:#16a34a">${punyaRackUs}</div></div>
+      <div class="stat-card"><div class="label">Patchpanel Terdata</div><div class="value" style="color:#d97706">${punyaPatchPanel}</div></div>
+      <div class="stat-card"><div class="label">Core TX/RX Lengkap</div><div class="value">${punyaCore}</div></div>
+    `;
+  } else {
+    const punya_cmts = racks.filter(r => r.cmts).length;
+    const punya_downstream = racks.filter(r => r.downstream).length;
+    const punya_rackTx = racks.filter(r => r.rackTx).length;
+    statsDivRak.innerHTML = `
+      <div class="stat-card"><div class="label">Total Rak</div><div class="value">${racks.length}</div></div>
+      <div class="stat-card"><div class="label">Punya CMTS</div><div class="value" style="color:#2563eb">${punya_cmts}</div></div>
+      <div class="stat-card"><div class="label">Punya Downstream</div><div class="value" style="color:#16a34a">${punya_downstream}</div></div>
+      <div class="stat-card"><div class="label">Punya Rack TX</div><div class="value" style="color:#d97706">${punya_rackTx}</div></div>
+    `;
+  }
+
+  // Table
+  if (filtered.length === 0) {
+    tbodyRak.innerHTML = "";
+    emptyRak.style.display = "block";
+  } else {
+    emptyRak.style.display = "none";
+    tbodyRak.innerHTML = pageRows.map(r => isPakis ? renderPakisRakRow(r) : renderRakRow(r, currentRole !== "viewer")).join("");
+  }
+  renderPagination("paginationRak", filtered.length, pageRak, "rak");
+}
+
+tbodyRak.addEventListener("click", event => {
+  const button = event.target.closest("[data-rak-action='edit']");
+  if (button) editRak(button.dataset.rakId);
+});
+
+rakSearch.addEventListener("input", () => { pageRak = 1; renderRak(); });
+rakFilterCmts.addEventListener("change", () => { pageRak = 1; renderRak(); });
+
+// ============================================================
+// INIT ALL
+// ============================================================
+function initDashboardPage() {
+  try {
+    if (window.PORTFOLIO_DEMO) {
+      document.getElementById("btnTambah").hidden = true;
+      document.getElementById("btnOutage").hidden = true;
+      document.getElementById("btnPulihkan").hidden = true;
+      ["btnTambahCoreRack","btnEditCoreRack","btnHapusCoreRack","btnTambahCoreOtb","btnEditCoreOtb","btnHapusCoreOtb"].forEach(id => {
+        const control = document.getElementById(id);
+        if (control) control.hidden = true;
+      });
+      document.getElementById("filterStatus").hidden = false;
+    }
+    document.getElementById("btnTambah").addEventListener("click", bukaModalTambah);
+    document.getElementById("btnOutage").addEventListener("click", bukaModalOutage);
+    document.getElementById("loginForm").addEventListener("submit", loginDashboard);
+    document.getElementById("logoutButton").addEventListener("click", logoutDashboard);
+    document.getElementById("btnTambahCoreRack").addEventListener("click", bukaModalCoreRack);
+    document.getElementById("btnEditCoreRack").addEventListener("click", bukaEditCoreRack);
+    document.getElementById("btnTambahCoreOtb").addEventListener("click", bukaModalCoreOtb);
+    document.getElementById("btnEditCoreOtb").addEventListener("click", bukaEditCoreOtb);
+    document.getElementById("btnHapusCoreRack").addEventListener("click", hapusCoreRackTerpilih);
+    document.getElementById("btnHapusCoreOtb").addEventListener("click", hapusCoreOtbTerpilih);
+    document.getElementById("coreRackForm").addEventListener("submit", simpanCoreRackForm);
+    document.getElementById("coreOtbForm").addEventListener("submit", simpanCoreOtbForm);
+    document.getElementById("modalCoreRack").addEventListener("click", event => {
+      if (event.target.id === "modalCoreRack") tutupModalCoreRack();
+    });
+    document.getElementById("modalCoreOtb").addEventListener("click", event => {
+      if (event.target.id === "modalCoreOtb") tutupModalCoreOtb();
+    });
+    tampilkanLoading();
+    supabaseClient.auth.getSession().then(async ({ data, error }) => {
+      if (error) {
+        setAuthStatus(`Gagal memeriksa sesi: ${error.message}`, true);
+        tampilkanFormLogin();
+        return;
+      }
+      if (data?.session) {
+        await startDashboard(data.session.user);
+        return;
+      }
+      setAuthStatus("Halaman siap. Silakan login dengan akun terdaftar.");
+      tampilkanFormLogin();
+    }).catch(error => {
+      setAuthStatus(`Gagal menginisialisasi login: ${error.message}`, true);
+      tampilkanFormLogin();
+    });
+  } catch (error) {
+    setAuthStatus(`Inisialisasi halaman gagal: ${error.message || error}`, true);
+    tampilkanFormLogin();
+    console.error("Dashboard initialization failed", error);
+  }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initDashboardPage, { once:true });
+else initDashboardPage();
+
+async function loginDashboard(e) {
+  e.preventDefault();
+  const submitButton = document.querySelector("#loginForm button[type='submit']");
+  submitButton.disabled = true;
+  tampilkanLoading();
+  setAuthStatus("Sedang login...");
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: document.getElementById("loginEmail").value.trim(),
+      password: document.getElementById("loginPassword").value
+    });
+    if (error) {
+      setAuthStatus(`Login gagal: ${error.message}`, true);
+      tampilkanFormLogin();
+      return;
+    }
+    await startDashboard(data.user);
+  } catch (error) {
+    setAuthStatus(`Login tidak dapat diproses: ${error.message || error}`, true);
+    tampilkanFormLogin();
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+async function startDashboard(user) {
+  tampilkanLoading();
+  setAuthStatus("Login berhasil. Memuat profil dan data dashboard...");
+  let profile, profileError;
+  try {
+    ({ data: profile, error: profileError } = await supabaseClient.from("profiles").select("role").eq("user_id", user.id).single());
+  } catch (error) {
+    setAuthStatus(`Login berhasil, tetapi profil gagal dimuat: ${error.message || error}`, true);
+    tampilkanFormLogin();
+    return;
+  }
+  if (profileError || !profile) {
+    setAuthStatus(`Tidak dapat memuat profil akses: ${profileError?.message || "profil tidak ditemukan"}`, true);
+    await supabaseClient.auth.signOut();
+    tampilkanFormLogin();
+    return;
+  }
+  currentUser = user;
+  currentRole = profile.role;
+  try {
+    await muatSemuaDataSite();
+    await muatDataCoreOtb();
+    document.getElementById("userInfo").textContent = `${user.email} · ${currentRole}`;
+     pilihSite("SITE ALPHA");
+    const canEdit = currentRole === "admin" || currentRole === "editor";
+    document.getElementById("btnTambah").hidden = !canEdit;
+    document.getElementById("btnPulihkan").hidden = true;
+    tampilkanDashboard();
+  } catch (error) {
+    setAuthStatus(`Login berhasil, tetapi gagal memuat dashboard: ${error.message}`, true);
+    tampilkanFormLogin();
+  }
+}
+
+async function logoutDashboard() {
+  await supabaseClient.auth.signOut();
+  currentUser = null;
+  currentRole = null;
+  tampilkanFormLogin();
+  document.getElementById("loginPassword").value = "";
+  document.getElementById("authStatus").textContent = "Anda sudah keluar.";
+}
+
+// ============================================================
+// PASSWORD & AUTH
+// ============================================================
+function showPassword(aksi, node) {
+  if (aksi === "hapus" && currentRole !== "admin") {
+    tampilkanToast("Hanya admin yang dapat menghapus node");
+    return;
+  }
+  if (aksi === "editRak" && !["admin", "editor"].includes(currentRole)) {
+    tampilkanToast("Akses edit tidak tersedia untuk role ini");
+    return;
+  }
+  if (aksi === "hapus" && node) {
+    tampilkanKonfirmasiHapusNode(node);
+    return;
+  }
+  if (aksi === "editRak" && node) bukaFormEditRak(node.id);
+}
+
+async function hapusNodeDariDatabase(node) {
+  if (window.PORTFOLIO_DEMO) { tampilkanToast("Demo read-only: data tidak diubah"); return; }
+  if (currentRole !== "admin") { tampilkanToast("Hanya admin yang dapat menghapus node"); return; }
+  if (isLocalEditMode()) {
+    try { await hapusNodeHub(node.id); }
+    catch (error) { tampilkanToast(`Gagal menghapus node di Supabase: ${error.message}`); return; }
+    nodes = nodes.filter(n => String(n.id) !== String(node.id));
+    nodesBySite[currentSite] = nodes.map(n => ({...n}));
+    render();
+    msg.innerHTML = `<div class="success">✅ Node ${escapeHtml(currentSite)} dihapus dari Supabase</div>`;
+    return;
+  }
+  const { error } = await supabaseClient.from("nodes").delete().eq("id", node.id);
+  if (error) { tampilkanToast(`Gagal menghapus node: ${error.message}`); return; }
+  nodes = nodes.filter(n => String(n.id) !== String(node.id));
+  nodesBySite[currentSite] = nodes.map(n => ({...n}));
+  render();
+  msg.innerHTML = `<div class="success">✅ Node dihapus</div>`;
+}
+
+// ============================================================
+// MODAL NODE
+// ============================================================
+let editingNode = null;
+
+function bukaModalTambah() {
+  if (isLocalEditMode() && !["admin", "editor"].includes(currentRole)) { tampilkanToast("Akses edit tidak tersedia untuk role ini"); return; }
+  editingNode = null;
+  document.getElementById("fKode").required = !rungkutEditMode && !gresikEditMode;
+  document.getElementById("fJarak").type = isLocalEditMode() ? "text" : "number";
+  document.getElementById("fCoreTx").type = isLocalEditMode() ? "text" : "number";
+  document.getElementById("fCoreRx").type = isLocalEditMode() ? "text" : "number";
+    document.getElementById("fJenis").innerHTML = rungkutEditMode
+      ? '<option value="HFC">HFC</option><option value="FTTH">FTTH</option>'
+      : '<option value="">Belum Diisi</option><option value="HFC">HFC</option><option value="FTTH">FTTH</option><option value="CORPORATE">CORPORATE</option>';
+  const modalTitle = document.getElementById("modalTitle");
+  if (!modalTitle) { console.error("Modal belum siap"); return; }
+  modalTitle.textContent = "Tambah Node";
+  document.getElementById("fKode").value = "";
+  document.getElementById("fNama").value = "";
+  document.getElementById("fJarak").value = "";
+  document.getElementById("fOtb").value = "";
+  document.getElementById("fCoreTx").value = "";
+  document.getElementById("fCoreRx").value = "";
+  document.getElementById("fGpon").value = "";
+  document.getElementById("fJenis").value = rungkutEditMode ? "FTTH" : "";
+  document.getElementById("fKet").value = "";
+  document.getElementById("statusField").hidden = false;
+  setStatusForm("AKTIF");
+  document.getElementById("modalNode").style.display = "flex";
+}
+
+function tutupModalNode() {
+  document.getElementById("modalNode").style.display = "none";
+  document.getElementById("fJarak").type = isLocalEditMode() ? "text" : "number";
+  document.getElementById("fCoreTx").type = isLocalEditMode() ? "text" : "number";
+  document.getElementById("fCoreRx").type = isLocalEditMode() ? "text" : "number";
+  editingNode = null;
+}
+
+document.getElementById("nodeForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const sedangEdit = Boolean(editingNode);
+  const previousNode = sedangEdit ? {...editingNode} : null;
+  let nodeToSave = null;
+  const kode = document.getElementById("fKode").value.trim();
+  if (!kode && !rungkutEditMode && !gresikEditMode) { await tampilkanDialog("Kode node wajib diisi", {judul:"Kode node", tipe:"warning", teksOk:"Mengerti"}); return; }
+
+  if (!editingNode) {
+    // Tambah baru
+    const baru = {
+      id: "n" + Date.now(),
+      kode,
+      nama: document.getElementById("fNama").value.trim() || "(tanpa nama)",
+      jenis: document.getElementById("fJenis").value || "",
+      jarak: document.getElementById("fJarak").value ? (isLocalEditMode() ? document.getElementById("fJarak").value.trim() : parseFloat(document.getElementById("fJarak").value)) : null,
+      otb: document.getElementById("fOtb").value.trim() || "",
+      coreTx: document.getElementById("fCoreTx").value ? (isLocalEditMode() ? document.getElementById("fCoreTx").value.trim() : parseInt(document.getElementById("fCoreTx").value)) : null,
+      coreRx: document.getElementById("fCoreRx").value ? (isLocalEditMode() ? document.getElementById("fCoreRx").value.trim() : parseInt(document.getElementById("fCoreRx").value)) : null,
+      gpon: document.getElementById("fGpon").value.trim() || "",
+      ket: document.getElementById("fKet").value.trim() || ""
+    };
+    nodeToSave = baru;
+    if (rungkutEditMode) baru.kode = kode || "";
+    baru.status = document.querySelector('input[name="fStatus"]:checked')?.value || "AKTIF";
+
+    // Cek duplikat kode
+    if (kode && nodes.some(n => n.kode === kode)) {
+      if (!await tampilkanDialogKonfirmasi(`Kode "${kode}" sudah ada. Simpan tetap?`, {judul:"Kode node duplikat", tipe:"warning", teksOk:"Simpan tetap", teksBatal:"Batal"})) return;
+    }
+
+    nodes.push(baru);
+  } else {
+    // Edit node yang sudah ada
+    editingNode.kode = kode;
+    editingNode.nama = document.getElementById("fNama").value.trim() || "(tanpa nama)";
+    editingNode.jenis = rungkutEditMode ? editingNode.jenis || "FTTH" : document.getElementById("fJenis").value || "";
+    editingNode.jarak = document.getElementById("fJarak").value ? (isLocalEditMode() ? document.getElementById("fJarak").value.trim() : parseFloat(document.getElementById("fJarak").value)) : null;
+    editingNode.otb = document.getElementById("fOtb").value.trim() || "";
+    editingNode.coreTx = document.getElementById("fCoreTx").value ? (isLocalEditMode() ? document.getElementById("fCoreTx").value.trim() : parseInt(document.getElementById("fCoreTx").value)) : null;
+    editingNode.coreRx = document.getElementById("fCoreRx").value ? (isLocalEditMode() ? document.getElementById("fCoreRx").value.trim() : parseInt(document.getElementById("fCoreRx").value)) : null;
+    editingNode.gpon = document.getElementById("fGpon").value.trim() || "";
+    editingNode.ket = document.getElementById("fKet").value.trim() || "";
+    editingNode.status = document.querySelector('input[name="fStatus"]:checked')?.value || "AKTIF";
+    nodeToSave = editingNode;
+  }
+
+  if (isLocalEditMode()) {
+    try {
+      await simpanNodeHub(nodeToSave);
+    } catch (error) {
+      if (sedangEdit) Object.assign(editingNode, previousNode);
+      else nodes = nodes.filter(node => String(node.id) !== String(nodeToSave.id));
+      tampilkanToast(`Gagal menyimpan node di Supabase: ${error.message}`);
+      return;
+    }
+    nodesBySite[currentSite] = nodes.map(node => ({...node}));
+    try {
+      await simpanStatusNode(currentSite, nodeToSave.id, nodeToSave.status);
+    } catch (error) {
+      tampilkanToast(`Node tersimpan, tetapi status gagal disimpan: ${error.message}`);
+    }
+    render();
+    tutupModalNode();
+    msg.innerHTML = `<div class="success">✅ Data node ${escapeHtml(currentSite)} ${sedangEdit ? "diperbarui" : "ditambahkan"} di Supabase</div>`;
+    return;
+  }
+  try {
+    await simpanData(nodeToSave);
+  } catch (error) {
+    try {
+      await muatSemuaDataSite();
+      nodes = (nodesBySite[currentSite] || []).map(node => ({...node}));
+    } catch (reloadError) {
+      tampilkanToast(`Gagal menyimpan node: ${error.message}; data juga gagal dimuat ulang: ${reloadError.message}`);
+      return;
+    }
+    render();
+    return;
+  }
+  nodesBySite[currentSite] = nodes.map(node => ({...node}));
+  try {
+    await simpanStatusNode(currentSite, nodeToSave.id, nodeToSave.status);
+  } catch (error) {
+    tampilkanToast(`Node tersimpan, tetapi status gagal disimpan: ${error.message}`);
+  }
+  render();
+  tutupModalNode();
+  msg.innerHTML = `<div class="success">✅ Data node ${sedangEdit ? "diperbarui" : "ditambahkan"}</div>`;
+});
+
+// ============================================================
+// OUTAGE MASS
+// ============================================================
+function bukaModalOutage() {
+  const outageNodes = currentFiltered.filter(n => String(n.status || "").toUpperCase() !== "DISMANTLE");
+  const nodeList = outageNodes.map((n, i) => `
+    <div class="outage-node-row" onclick="toggleOutageCheck(${i}, event)">
+      <input type="checkbox" id="outageCheck${i}" value="${escapeHtml(n.id)}" onchange="updateOutageCount()">
+      <div style="flex:1; min-width:0;">
+        <div class="outage-node-code">${escapeHtml(n.kode)}</div>
+        <div class="outage-node-name">${escapeHtml(n.nama)}</div>
+      </div>
+    </div>
+  `).join("");
+
+  const html = `
+    <div id="outageModalOverlay" style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:1100; align-items:center; justify-content:center; display:flex; padding:20px;">
+      <div class="outage-modal" style="background:white; border:1px solid #e5e7eb; border-radius:14px; width:100%; max-width:900px; height:70vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(15,23,42,0.22);">
+
+        <!-- HEADER -->
+        <div style="padding:18px 24px; border-bottom:1px solid #e5e7eb;">
+          <h2 style="margin:0; font-size:1.15rem; color:#1e293b; font-weight:700;">⚡ Outage Mass <span style="color:#94a3b8; font-weight:400;">—</span> Pilih Node</h2>
+        </div>
+
+        <!-- SEARCH & CONTROLS -->
+        <div style="padding:14px 24px; border-bottom:1px solid #e5e7eb; background:#f8fafc;">
+          <input type="text" id="outageSearch" placeholder="Cari kode / nama node yang terkena outage" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; font-size:0.9rem; font-family:inherit; outline-color:#2563eb;" onkeyup="filterOutageNodes()">
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <span style="font-weight:600; color:#666; font-size:0.9rem;">Pilih: <span id="outageCount" style="color:#2563eb; font-weight:700; font-size:1rem;">0</span> node</span>
+            <div style="display:flex; gap:8px;">
+              <button onclick="selectAllOutage()" style="padding:6px 12px; background:#f3f4f6; border:1px solid #d1d5db; border-radius:6px; cursor:pointer; font-size:0.85rem; font-weight:600; color:#333;">✓ Pilih semua hasil cari</button>
+              <button onclick="clearAllOutage()" style="padding:6px 12px; background:#f3f4f6; border:1px solid #d1d5db; border-radius:6px; cursor:pointer; font-size:0.85rem; font-weight:600; color:#333;">✕ Kosongkan pilihan</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- NODE LIST -->
+        <div style="flex:1; min-height:0; overflow-y:auto; background:white;" id="outageNodeList">
+          ${nodeList}
+        </div>
+
+        <!-- FOOTER BUTTONS -->
+        <div class="outage-modal-footer" style="padding:14px 24px; border-top:1px solid #e5e7eb; display:flex; gap:12px; background:#f8fafc;">
+          <button onclick="genOutageExcel()" style="flex:1; background:#16a34a; color:white; padding:11px 16px; border:none; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.95rem; transition:background 0.15s;">📊 Salin Tabel (Excel)</button>
+          <button onclick="genOutageWA()" style="flex:1; background:#2563eb; color:white; padding:11px 16px; border:none; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.95rem; transition:background 0.15s;">📱 Salin Format WA</button>
+          <button onclick="closeOutageModal()" style="flex:1; background:#9ca3af; color:white; padding:11px 16px; border:none; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.95rem; transition:background 0.15s;">Batal</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML("beforeend", html);
+
+  window.closeOutageModal = function() {
+    document.getElementById("outageModalOverlay")?.remove();
+  };
+
+  window.filterOutageNodes = function() {
+    const q = document.getElementById("outageSearch").value.toLowerCase();
+    document.querySelectorAll("#outageNodeList > div").forEach(div => {
+      const text = div.textContent.toLowerCase();
+      div.style.display = text.includes(q) ? "flex" : "none";
+    });
+  };
+
+  window.toggleOutageCheck = function(i, event) {
+    if (event && event.target.tagName !== "INPUT") {
+      const cb = document.getElementById(`outageCheck${i}`);
+      cb.checked = !cb.checked;
+      updateOutageCount();
+    }
+  };
+
+  window.updateOutageCount = function() {
+    const count = document.querySelectorAll('input[id^="outageCheck"]:checked').length;
+    document.getElementById("outageCount").textContent = count;
+  };
+
+  window.selectAllOutage = function() {
+    document.querySelectorAll("#outageNodeList > div:not([style*='display: none']) input[type='checkbox']").forEach(cb => {
+      cb.checked = true;
+    });
+    updateOutageCount();
+  };
+
+  window.clearAllOutage = function() {
+    document.querySelectorAll('input[id^="outageCheck"]').forEach(cb => cb.checked = false);
+    updateOutageCount();
+  };
+}
+
+function genOutageWA() {
+  const checked = Array.from(document.querySelectorAll('input[id^="outageCheck"]:checked')).map(cb => cb.value);
+  if (!checked.length) { tampilkanDialog("Pilih minimal 1 node", {judul:"Outage massal", tipe:"warning", teksOk:"Mengerti"}); return; }
+  const selected = nodes.filter(n => checked.includes(n.id));
+
+    const lines = [`OUTAGE MASS — ${currentSite}`, new Date().toLocaleDateString("id-ID")];
+  selected.forEach(n => {
+    lines.push(`${n.kode}`);
+    lines.push(`${n.nama}`);
+    lines.push(`Patch: ${n.otb || "—"}`);
+    lines.push(`Core TX: ${n.coreTx !== null ? n.coreTx : "—"}`);
+    lines.push(`Core RX: ${n.coreRx !== null ? n.coreRx : "—"}`);
+    lines.push(`Port GPON: ${n.gpon || "—"}`);
+    lines.push(`Jarak: ${n.jarak !== null && n.jarak !== undefined && n.jarak !== "" ? formatJarak(n.jarak) + (typeof n.jarak === "number" ? " km" : "") : "—"}`);
+    lines.push(`Ket: ${n.ket || "—"}`);
+    lines.push("");
+  });
+  lines.push("Mohon cek & Follow up...");
+  navigator.clipboard.writeText(lines.join("\n")).then(() => {
+    tampilkanToast("✅ Format WA disalin ke clipboard");
+    window.closeOutageModal();
+  });
+}
+
+function genOutageExcel() {
+  const checked = Array.from(document.querySelectorAll('input[id^="outageCheck"]:checked')).map(cb => cb.value);
+  if (!checked.length) { tampilkanDialog("Pilih minimal 1 node", {judul:"Outage massal", tipe:"warning", teksOk:"Mengerti"}); return; }
+  const selected = nodes.filter(n => checked.includes(n.id));
+
+  const lines = ["Kode\tNama\tPatch Panel\tCore TX\tCore RX\tPort GPON\tJarak\tKeterangan"];
+  selected.forEach(n => {
+    lines.push(`${n.kode}\t${n.nama}\t${n.otb || "—"}\t${n.coreTx !== null ? n.coreTx : "—"}\t${n.coreRx !== null ? n.coreRx : "—"}\t${n.gpon || "—"}\t${n.jarak !== null ? n.jarak : "—"}\t${n.ket || "—"}`);
+  });
+  navigator.clipboard.writeText(lines.join("\n")).then(() => {
+    tampilkanToast("✅ Tabel Excel disalin ke clipboard");
+    window.closeOutageModal();
+  });
+}
+
+// ============================================================
+// EDIT NODE
+// ============================================================
+function editNode(id) {
+  if (isLocalEditMode() && !["admin", "editor"].includes(currentRole)) { tampilkanToast("Akses edit tidak tersedia untuk role ini"); return; }
+  const node = nodes.find(n => String(n.id) === String(id));
+  if (!node) return;
+
+  editingNode = node;
+  document.getElementById("fKode").required = !rungkutEditMode && !gresikEditMode;
+  document.getElementById("fJarak").type = isLocalEditMode() ? "text" : "number";
+  document.getElementById("fCoreTx").type = isLocalEditMode() ? "text" : "number";
+  document.getElementById("fCoreRx").type = isLocalEditMode() ? "text" : "number";
+  document.getElementById("fJenis").innerHTML = rungkutEditMode
+    ? '<option value="HFC">HFC</option><option value="FTTH">FTTH</option>'
+    : '<option value="">Belum Diisi</option><option value="HFC">HFC</option><option value="FTTH">FTTH</option><option value="CORPORATE">CORPORATE</option>';
+  document.getElementById("modalTitle").textContent = "Edit Node";
+  document.getElementById("fKode").value = node.kode || "";
+  document.getElementById("fNama").value = node.nama;
+  document.getElementById("fJarak").value = node.jarak !== null ? node.jarak : "";
+  document.getElementById("fOtb").value = node.otb || "";
+  document.getElementById("fCoreTx").value = node.coreTx !== null ? node.coreTx : "";
+  document.getElementById("fCoreRx").value = node.coreRx !== null ? node.coreRx : "";
+  document.getElementById("fGpon").value = node.gpon || "";
+  document.getElementById("fJenis").value = ["HFC", "FTTH", "CORPORATE"].includes(node.jenis) ? node.jenis : "";
+  document.getElementById("fKet").value = node.ket || "";
+  document.getElementById("statusField").hidden = false;
+  setStatusForm(node.status || "AKTIF");
+  document.getElementById("modalNode").style.display = "flex";
+}
+
+function deleteNode(id) {
+  if (currentRole !== "admin") { tampilkanToast("Akses hapus hanya tersedia untuk admin"); return; }
+  const node = nodes.find(n => String(n.id) === String(id));
+  if (!node) {
+    tampilkanToast("Node tidak ditemukan");
+    return;
+  }
+  if (isLocalEditMode()) {
+    tampilkanKonfirmasiHapusNode(node);
+    return;
+  }
+  showPassword("hapus", node);
+}
+
+function tampilkanKonfirmasiHapusNode(node) {
+  const overlay = document.getElementById("confirmDeleteOverlay");
+  const cancelButton = document.getElementById("confirmDeleteCancel");
+  const acceptButton = document.getElementById("confirmDeleteAccept");
+  const isPakis = pakisEditMode;
+  const isRungkut = rungkutEditMode;
+  const isSidoarjo = sidoarjoEditMode;
+  const isGresik = gresikEditMode;
+  document.getElementById("confirmDeleteTitle").textContent = `Hapus node ${currentSite}?`;
+  document.getElementById("confirmDeleteDescription").textContent = isPakis
+    ? `Node akan dihapus dari demo ${currentSite}.`
+    : isRungkut
+      ? `Node akan dihapus dari demo ${currentSite}.`
+      : isSidoarjo
+        ? `Node akan dihapus dari demo ${currentSite}.`
+        : isGresik
+          ? `Node akan dihapus dari demo ${currentSite}.`
+          : `Node akan dihapus dari demo ${currentSite}.`;
+  document.getElementById("confirmDeleteWarning").textContent = isPakis || isRungkut || isSidoarjo || isGresik
+    ? "Penghapusan hanya memengaruhi data demo lokal."
+    : "Penghapusan hanya memengaruhi data demo lokal.";
+  document.getElementById("confirmDeleteTarget").textContent = [node.kode, node.nama].filter(Boolean).join(" · ") || "Node tanpa nama";
+  overlay.hidden = false;
+
+  const tutup = () => {
+    overlay.hidden = true;
+    cancelButton.removeEventListener("click", batal);
+    acceptButton.removeEventListener("click", setuju);
+    overlay.removeEventListener("click", klikLuar);
+    document.removeEventListener("keydown", tekanEscape);
+  };
+  const batal = () => tutup();
+  const setuju = async () => {
+    tutup();
+    await hapusNodeDariDatabase(node);
+  };
+  const klikLuar = event => { if (event.target === overlay) tutup(); };
+  const tekanEscape = event => { if (event.key === "Escape") tutup(); };
+
+  cancelButton.addEventListener("click", batal);
+  acceptButton.addEventListener("click", setuju);
+  overlay.addEventListener("click", klikLuar);
+  document.addEventListener("keydown", tekanEscape);
+  cancelButton.focus();
+}
+
+// ============================================================
+// EDIT RAK
+// ============================================================
+let editingRak = null;
+
+function editRak(id) {
+  if (currentSite !== "SITE ALPHA") {
+    tampilkanToast("Edit posisi rak hanya tersedia untuk SITE ALPHA");
+    return;
+  }
+  const rak = racks.find(r => String(r.id) === String(id));
+  if (!rak) {
+    tampilkanToast("Data rak tidak ditemukan");
+    return;
+  }
+  showPassword("editRak", rak);
+}
+
+function bukaFormEditRak(id) {
+  editingRak = racks.find(r => r.id === id);
+  if (!editingRak) return;
+
+  document.getElementById("modalRakTitle").textContent = "Edit Posisi Rak";
+  document.getElementById("rKode").value = editingRak.kode || "";
+  document.getElementById("rNama").value = editingRak.nama || "";
+  document.getElementById("rCmts").value = editingRak.cmts || "";
+  document.getElementById("rDownstream").value = editingRak.downstream || "";
+  document.getElementById("rUpstream").value = editingRak.upstream || "";
+  document.getElementById("rCoreTx").value = editingRak.coreTx !== null ? editingRak.coreTx : "";
+  document.getElementById("rCoreRx").value = editingRak.coreRx !== null ? editingRak.coreRx : "";
+  document.getElementById("rJarakOtdr").value = editingRak.jarakOtdr !== null ? editingRak.jarakOtdr : "";
+  document.getElementById("rJarakUpdate").value = editingRak.jarakUpdate !== null ? editingRak.jarakUpdate : "";
+  document.getElementById("rCumul").value = editingRak.cumul !== null ? editingRak.cumul : "";
+  document.getElementById("rRackTx").value = editingRak.rackTx || "";
+  document.getElementById("rPosisiRak").value = editingRak.posisiRak || "";
+  document.getElementById("rLabelKabelDs").value = editingRak.labelKabelDs || "";
+  document.getElementById("rLabelKabelUs").value = editingRak.labelKabelUs || "";
+  document.getElementById("rPatchPanel").value = editingRak.patchPanel || "";
+  document.getElementById("modalRak").style.display = "flex";
+}
+
+function tutupModalRak() {
+  document.getElementById("modalRak").style.display = "none";
+  editingRak = null;
+}
+
+document.getElementById("rakForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  if (!editingRak) return;
+
+  editingRak.kode = document.getElementById("rKode").value.trim();
+  editingRak.nama = document.getElementById("rNama").value.trim();
+  editingRak.cmts = document.getElementById("rCmts").value.trim() || null;
+  editingRak.downstream = document.getElementById("rDownstream").value.trim() || null;
+  editingRak.upstream = document.getElementById("rUpstream").value.trim() || null;
+  editingRak.coreTx = document.getElementById("rCoreTx").value ? parseInt(document.getElementById("rCoreTx").value) : null;
+  editingRak.coreRx = document.getElementById("rCoreRx").value ? parseInt(document.getElementById("rCoreRx").value) : null;
+  editingRak.jarakOtdr = document.getElementById("rJarakOtdr").value ? parseFloat(document.getElementById("rJarakOtdr").value) : null;
+  editingRak.jarakUpdate = document.getElementById("rJarakUpdate").value ? parseFloat(document.getElementById("rJarakUpdate").value) : null;
+  editingRak.cumul = document.getElementById("rCumul").value ? parseFloat(document.getElementById("rCumul").value) : null;
+  editingRak.rackTx = document.getElementById("rRackTx").value.trim() || null;
+  editingRak.posisiRak = document.getElementById("rPosisiRak").value.trim() || null;
+  editingRak.labelKabelDs = document.getElementById("rLabelKabelDs").value.trim() || null;
+  editingRak.labelKabelUs = document.getElementById("rLabelKabelUs").value.trim() || null;
+  editingRak.patchPanel = document.getElementById("rPatchPanel").value.trim() || null;
+
+  try {
+    await simpanDataRak(editingRak);
+  } catch (error) {
+    try {
+      await muatSemuaDataSite();
+      racks = racksKusuma;
+    } catch (reloadError) {
+      tampilkanToast(`Gagal menyimpan rak: ${error.message}; data juga gagal dimuat ulang: ${reloadError.message}`);
+      return;
+    }
+    renderRak();
+    return;
+  }
+  racksKusuma = racks.map(rak => ({...rak}));
+  isiFilterCmts();
+  renderRak();
+  tutupModalRak();
+  tampilkanToast("✅ Data rak diperbarui");
+});
+
+
+</script>
+
+</body>
+</html>

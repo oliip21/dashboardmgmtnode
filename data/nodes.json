@@ -1,0 +1,7 @@
+[
+  {"id":"demo-node-001","kode":"NOD-1001","nama":"Node Demo Utara","site":"SITE ALPHA","jenis":"HFC","jarak_km":2.4,"otb":"ODF-A / OTB-01","core_tx":11,"core_rx":12,"status":"AKTIF","gpon":"—","keterangan":"Data sintetis"},
+  {"id":"demo-node-002","kode":"NOD-1002","nama":"Node Demo Taman","site":"SITE ALPHA","jenis":"FTTH","jarak_km":4.1,"otb":"ODF-A / OTB-02","core_tx":21,"core_rx":22,"status":"AKTIF","gpon":"GPON-01/1/1","keterangan":"Data sintetis"},
+  {"id":"demo-node-003","kode":"NOD-2001","nama":"Node Demo Sentra","site":"SITE BRAVO","jenis":"HFC","jarak_km":1.8,"otb":"ODF-B / OTB-01","core_tx":31,"core_rx":32,"status":"GANGGUAN","gpon":"—","keterangan":"Contoh status"},
+  {"id":"demo-node-004","kode":"NOD-2002","nama":"Node Demo Selatan","site":"SITE BRAVO","jenis":"CORPORATE","jarak_km":6.3,"otb":"ODF-B / OTB-03","core_tx":41,"core_rx":42,"status":"AKTIF","gpon":"—","keterangan":"Data sintetis"},
+  {"id":"demo-node-005","kode":"NOD-3001","nama":"Node Demo Barat","site":"SITE CHARLIE","jenis":"FTTH","jarak_km":3.2,"otb":"ODF-C / OTB-02","core_tx":51,"core_rx":52,"status":"DISMANTLE","gpon":"GPON-02/1/3","keterangan":"Contoh status"}
+]
