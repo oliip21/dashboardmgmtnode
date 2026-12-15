@@ -1,6 +1,6 @@
 # Dashboard Node HFC & FTTH — Portfolio Demo
 
-Portofolio dashboard untuk mengelola inventaris node, rack, dan status jaringan. UI dan layout `index.html` dipertahankan dari project asli; nama site, kode, node, rack, dan data telah diganti dengan nilai sintetis. Data tidak merepresentasikan jaringan atau pelanggan nyata.
+Portofolio dashboard untuk mengefisiensikan data node, rack, dan status langganan jaringan. UI dan layout `index.html` dipertahankan dari project asli; nama site, kode, node, rack, dan data telah diganti dengan nilai data dummy. Data yang ditampilkan tidak merepresentasikan data asli.
 
 ## Isi
 
